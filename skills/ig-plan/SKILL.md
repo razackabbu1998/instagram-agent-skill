@@ -17,6 +17,12 @@ executed. Run it once a week, on the same day.
 If `~/.claude/instagram/voice.md`, `swipe.md`, `log.md` and `local.md` exist,
 read them. For a business tied to one place, take guide slots from `/ig-local`
 (events, places, timings) and keep its four guides to one offer.
+
+If `~/.claude/instagram/festivals.tsv` exists, run
+`python3 ../ig-local/festivals.py ~/.claude/instagram/festivals.tsv --weeks 2`
+first. Its PLAN, GUIDE, STORY, LIVE and RECAP posts go into the week before
+anything else, and its "to check first" list goes at the top of the plan:
+a festival whose date is not confirmed gets no post.
 The swipe file is the user's own evidence from `/ig-viral` about which formulas
 are landing in their niche right now, and it outranks anything in this file.
 The log stops the plan repeating a theme from the last fortnight.

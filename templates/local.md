@@ -27,6 +27,13 @@ One block per place. Copy as many as you need.
 - **Local tip nobody else posts:**
 - **Closed on:**
 
+## Festivals and seasons
+
+Kept in a separate file, `festivals.tsv`. Copy `templates/festivals.tsv` to
+`~/.claude/instagram/festivals.tsv`. It already lists the Tamil and all-India
+festivals and national holidays; confirm each moving date every year and add
+your local ones.
+
 ## Recurring events
 
 | event | when | where | cost | official source | checked |

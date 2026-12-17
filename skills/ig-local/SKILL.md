@@ -17,11 +17,14 @@ lives in one place: you become the account people check before they go out.
 That is the marketing. The ad is one line at the end, and it is believed
 because the other forty lines were useful.
 
-One tool lives in this folder and it runs:
+Two tools live in this folder and they run:
 
 ```bash
 python3 localcheck.py post.txt              # is it a guide, or an ad?
 python3 localcheck.py week.txt --week       # posts split by ---, checks the mix
+python3 festivals.py ~/.claude/instagram/festivals.tsv          # next 8 weeks
+python3 festivals.py ~/.claude/instagram/festivals.tsv --weeks 12 \
+    --out ~/.claude/instagram/festivals.md                       # for /ig-plan
 ```
 
 ## The rule this whole skill is built on
@@ -39,6 +42,38 @@ the hook, not in the first 125 characters of the caption, not in every slide.
 
 If the user asks for an all-ad week, say plainly that accounts which only
 advertise stop being shown, and offer the 4:1 version.
+
+## The festival calendar
+
+People plan festival trips weeks ahead, and the post that wins is the one they
+saved while planning, not the one on the day. `festivals.py` reads
+`~/.claude/instagram/festivals.tsv` (copy `templates/festivals.tsv`: Tamil
+festivals, all-India festivals, national holidays and seasons, named in Tamil
+and English) and lays out five posts per event:
+
+| when | post |
+| --- | --- |
+| **3 weeks before** (the `lead` column) | PLAN guide: what, dates, where, how to get there, where to stay. The week's one offer post goes here. |
+| **1 week before** | GUIDE carousel: timings, route, parking, crowd tips |
+| **day before** | STORY with a countdown sticker |
+| **on the day** | LIVE stories, and shoot footage for next year |
+| **day after** | RECAP reel. Next year's hook |
+
+**It never guesses a festival date.** Pongal, Deepavali, Karthigai Deepam,
+Eid, Holi and most others move every year with the Tamil, lunar or Islamic
+calendar. In the file they are `~MM`, the usual month, and the script only
+says "confirm the date" about five weeks ahead. Look the date up on the Tamil
+Nadu, Puducherry or central government holiday list, or ask the temple, the
+mosque, the church or the organiser. Then write it as `YYYY-MM-DD`, with
+`source` and `checked`, and the posts appear. Fixed dates (New Year, Republic
+Day, Independence Day, Gandhi Jayanti, Christmas) repeat on their own.
+
+Add the user's own local events at the end: the temple car festival, the
+beach carnival, the food festival. Those are the posts nobody else has.
+
+On a sad or tense day (a disaster, a curfew, a communal incident around a
+festival), drop the ad and post only what helps people: what is closed, which
+route is safe.
 
 ## Step 1: get the facts, and never invent them
 

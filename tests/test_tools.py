@@ -24,6 +24,8 @@ swipe = load("ig-viral", "swipe")
 local = load("ig-local", "localcheck")
 beats = load("ig-reel", "beats")
 hookscore = load("ig-reel", "hookscore")
+festivals = load("ig-local", "festivals")
+import datetime as dt
 LEX = humanize.load_lexicon()
 
 
@@ -117,6 +119,38 @@ class Tamil(unittest.TestCase):
         a = local.analyse("சனிக்கிழமை காலை 5:40 மணிக்கு கடற்கரைக்கு போங்க. பஸ் ஸ்டாண்டில் "
                           "இருந்து 12 நிமிடம் நடந்து. அனுமதி இலவசம். டிப்ஸ்: வடக்கு பக்கம் கூட்டம் இருக்காது.")
         self.assertEqual((a["kind"], a["verdict"]), ("GUIDE", "READY"))
+
+
+class Festivals(unittest.TestCase):
+    def rows(self, *lines):
+        cols = ["event", "date", "end", "where", "source", "checked", "lead", "note"]
+        return [dict(zip(cols, l + ("",) * (len(cols) - len(l)))) for l in lines]
+
+    def test_fixed_date_gets_five_posts(self):
+        s = festivals.schedule(self.rows(("Christmas", "12-25")), dt.date(2026, 11, 1), 10)
+        steps = [a["step"] for a in s["actions"]]
+        self.assertEqual(steps, ["PLAN", "GUIDE", "STORY", "LIVE", "RECAP"])
+        self.assertEqual(s["actions"][0]["date"], "2026-12-04")
+
+    def test_moving_date_is_never_guessed(self):
+        s = festivals.schedule(self.rows(("Pongal", "~01", "", "", "TN list")),
+                               dt.date(2026, 12, 1), 8)
+        self.assertEqual(s["actions"], [])
+        self.assertIn("Confirm the 2027 date", s["todo"][0]["todo"])
+
+    def test_confirmed_date_needs_checked(self):
+        s = festivals.schedule(self.rows(("Carnival", "2027-01-10", "2027-01-12", "beach",
+                                          "organiser")), dt.date(2026, 12, 1), 8)
+        self.assertIn("RECAP", [a["step"] for a in s["actions"]])
+        self.assertEqual([a["date"] for a in s["actions"] if a["step"] == "RECAP"], ["2027-01-13"])
+        self.assertTrue(any("checked" in t["todo"] for t in s["todo"]))
+
+    def test_starter_calendar_parses(self):
+        path = os.path.join(ROOT, "..", "templates", "festivals.tsv")
+        rows = festivals.read_calendar(path)
+        self.assertGreater(len(rows), 25)
+        s = festivals.schedule(rows, dt.date(2027, 1, 1), 52)
+        self.assertFalse([t for t in s["todo"] if "use YYYY-MM-DD" in t["todo"]])
 
 
 if __name__ == "__main__":
