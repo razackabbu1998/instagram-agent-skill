@@ -31,6 +31,11 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+sys.path.insert(0, HERE)
+try:
+    import tamil                                  # noqa: E402
+except ImportError:
+    tamil = None
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z']+")
@@ -73,7 +78,7 @@ def check_burstiness(text):
 
 def check_specificity(text):
     """Numbers, names and concrete nouns. Slop is abstract."""
-    w = words(text)
+    w = words(text) + INDIC_WORD_RE.findall(text)
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
@@ -161,6 +166,27 @@ def tamil_share(text):
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
+def check_slop_ta(text, tlex):
+    """Tamil stock phrases and essay structures, per 100 Tamil words."""
+    n_words = len(tamil.TA_WORD.findall(text))
+    hits = tamil.slop_hits(text, tlex) + tamil.structure_hits(text, tlex)
+    density = hits * 100 / max(n_words, 1)
+    return scale(density, human=0.0, machine=4.0), (
+        f"{hits} Tamil stock phrase(s) or essay structure(s), {density:.1f} per 100 words")
+
+
+def check_voice_ta(text, tlex):
+    """Spoken or written Tamil: formal forms that have a spoken equivalent."""
+    n_words = len(tamil.TA_WORD.findall(text))
+    if n_words < 15:
+        return 50.0, "too short to judge"
+    formal = tamil.formal_hits(text, tlex)
+    density = formal * 100 / n_words
+    return scale(density, human=0.0, machine=10.0), (
+        f"{formal} formal written form(s), {density:.1f} per 100 Tamil words "
+        "(humanize.py --tamil-spoken fixes these)")
+
+
 def run(text, lex):
     results = {}
     results["BURSTINESS"] = check_burstiness(text)
@@ -168,8 +194,18 @@ def run(text, lex):
     results["SLOP DENSITY"] = check_slop(text, lex)
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(text, lex)
-    scores = [results[c][0] for c in CHECKS]
+    tlex = tamil.load() if tamil else None
+    if tlex and tamil_share(text) > 0.3:
+        # Mostly Tamil: the English vocabulary and voice checks measure nothing
+        # here, so swap in the Tamil ones.
+        results["SLOP DENSITY"] = check_slop_ta(text, tlex)
+        results["VOICE"] = check_voice_ta(text, tlex)
     results["_tamil_share"] = tamil_share(text)
+    # Mostly Tamil: BURSTINESS is still shown but does not decide the verdict.
+    # Short spoken Tamil lines are naturally even, and the scale is English.
+    counted = ([c for c in CHECKS if c != "BURSTINESS"]
+               if tlex and results["_tamil_share"] > 0.3 else CHECKS)
+    scores = [results[c][0] for c in counted]
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
     verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
@@ -193,11 +229,13 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     print("-" * 62, file=out)
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
     if results.get("_tamil_share", 0) > 0.3:
-        print(f"\n  NOTE  {results['_tamil_share']:.0%} of this is in Tamil script. These checks"
-              "\n        are tuned on English: only FINGERPRINT means much here. Read the"
-              "\n        Tamil lines out loud instead, that is the real test.", file=out)
+        print(f"\n  NOTE  {results['_tamil_share']:.0%} of this is in Tamil script. SLOP DENSITY and"
+              "\n        VOICE use the Tamil lists in slop_ta.json. BURSTINESS is shown but not"
+              "\n        counted. Reading it out loud is still the real test.", file=out)
     if verdict != "PASS":
-        weakest = min(CHECKS, key=lambda c: results[c][0])
+        counted = ([c for c in CHECKS if c != "BURSTINESS"]
+                   if results.get("_tamil_share", 0) > 0.3 and tamil and tamil.load() else CHECKS)
+        weakest = min(counted, key=lambda c: results[c][0])
         print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
     print("", file=out)
 

@@ -14,6 +14,10 @@ Three passes, in this order:
   3. LEXICAL     replace the slop lexicon in slop.json with plain words,
                  preserving capitalisation and leaving URLs untouched.
 
+  4. TAMIL       only with --tamil-spoken: formal written Tamil to everyday
+                 spoken Tamil, from slop_ta.json ("இருக்கிறது" -> "இருக்கு").
+                 Tamil stock phrases and essay structures are always flagged.
+
 Structural tells (rule-of-three, "not just X, it's Y", hashtag walls) are
 REPORTED, never auto-rewritten - rewriting a sentence's shape needs judgement,
 so that is the model's job, not a regex's.
@@ -24,6 +28,7 @@ Usage
   pbpaste | python3 humanize.py - --report
   python3 humanize.py draft.txt --json
   python3 humanize.py draft.txt -o clean.txt
+  python3 humanize.py tamil_draft.txt --tamil-spoken --report
 """
 
 import argparse
@@ -35,6 +40,11 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+sys.path.insert(0, HERE)
+try:
+    import tamil                                  # noqa: E402
+except ImportError:                               # copied without tamil.py
+    tamil = None
 
 # Links, emails, @handles and #hashtags are names, not prose. Rewriting
 # "#leverage" to "#use" changes which tag the post is filed under.
@@ -207,19 +217,27 @@ def restore_capitals(original, text):
                   lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
 
 
-def humanize(text, lex):
+def humanize(text, lex, tamil_spoken=False, tamil_lex=None):
     raw_for_case = text
+    tlex = tamil_lex or (tamil.load() if tamil else None)
     text, urls = protect_urls(text)
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
     text, lexi = pass_lexical(text, lex)
+    ta_hits = []
+    if tamil_spoken and tlex:
+        text, ta_hits = tamil.spoken(text, tlex)
     text = restore_capitals(raw_for_case, text)
     text = restore_urls(text, urls)
+    structures = scan_structures(text, lex)
+    if tlex:
+        structures += tamil.flags(text, tlex)
     return text.strip() + "\n", {
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
-        "structures": scan_structures(text, lex),
+        "tamil": ta_hits,
+        "structures": structures,
     }
 
 
@@ -229,7 +247,8 @@ def render_report(report, out=sys.stderr):
 
     total = sum(h["count"] for h in report["invisible"]) \
         + sum(h["count"] for h in report["typographic"]) \
-        + sum(h["count"] for h in report["lexical"])
+        + sum(h["count"] for h in report["lexical"]) \
+        + sum(h["count"] for h in report.get("tamil", []))
 
     head("HUMANIZE REPORT")
     print(f"{total} machine artefacts removed, "
@@ -247,6 +266,12 @@ def render_report(report, out=sys.stderr):
         head("3. SLOP LEXICON")
         for h in report["lexical"]:
             print(f"  {h['count']:>3}x  {h['find']}  -> {h['replace']}   [{h['family']}]", file=out)
+    if report.get("tamil"):
+        head("3b. TAMIL, FORMAL TO SPOKEN")
+        for h in report["tamil"]:
+            print(f"  {h['count']:>3}x  {h['find']}  -> {h['replace']}", file=out)
+        print("        Read it out loud. If a line now sounds wrong for your area, "
+              "edit slop_ta.json.", file=out)
     if report["structures"]:
         head("4. STRUCTURAL TELLS  (not auto-fixed - rewrite these yourself)")
         for h in report["structures"]:
@@ -264,11 +289,20 @@ def main():
     ap.add_argument("--report", action="store_true", help="print what changed, to stderr")
     ap.add_argument("--json", action="store_true", help="emit {text, report} as JSON")
     ap.add_argument("--lexicon", default=LEX, help="path to slop.json")
+    ap.add_argument("--tamil-spoken", action="store_true",
+                    help="also turn formal written Tamil into spoken Tamil (slop_ta.json)")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     lex = load_lexicon(args.lexicon)
-    clean, report = humanize(raw, lex)
+    clean, report = humanize(raw, lex, tamil_spoken=args.tamil_spoken)
+    if (tamil and not args.tamil_spoken and tamil.share(raw) > 0.3
+            and (tl := tamil.load()) and tamil.formal_hits(raw, tl)):
+        report["structures"].append({
+            "name": f"Formal written Tamil ({tamil.formal_hits(raw, tl)} forms)",
+            "count": tamil.formal_hits(raw, tl),
+            "fix": "Run again with --tamil-spoken to turn it into spoken Tamil, "
+                   "unless this post is meant to be formal (news, notices)."})
 
     if args.json:
         print(json.dumps({"text": clean, "report": report}, indent=2, ensure_ascii=False))

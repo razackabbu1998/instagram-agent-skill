@@ -102,13 +102,35 @@ do not tell a user their text is undetectable.
 
 ## Tamil
 
-`humanize.py` strips invisible characters and typography from Tamil text the
-same way, which matters: Tamil text is where zero-width joiners turn up most.
-The slop lexicon and the five checks are English, so on a mostly Tamil draft
-`detect.py` says so and only its FINGERPRINT score means much. For Tamil the
-test is the user reading it aloud: if a line sounds like a newspaper or a
-government notice, it is the Tamil version of slop. Rewrite it the way they
-would say it to a friend.
+Machine Tamil has its own tells, and they are different from English ones. It
+is written Tamil: "இருக்கிறது", "நீங்கள்", "ஆனால்", where a person would say
+"இருக்கு", "நீங்க", "ஆனா". It reaches for brochure phrases: "மறக்க முடியாத
+அனுபவம்", "அற்புதமான", "இயற்கை எழில் கொஞ்சும்". And it builds sentences like
+a newspaper: "என்பது குறிப்பிடத்தக்கது", "மட்டுமல்லாமல்", a full stop after
+"ஆகும்".
+
+Both lists live in `slop_ta.json`, and both tools read it:
+
+```bash
+python3 humanize.py tamil.txt --report                 # flags Tamil tells, changes nothing Tamil
+python3 humanize.py tamil.txt --tamil-spoken --report  # also formal -> spoken Tamil
+python3 detect.py before.txt after.txt                 # Tamil-aware scores
+```
+
+- **Formal to spoken** (`--tamil-spoken`): 42 whole words and 17 word endings,
+  e.g. "இருக்கிறது" to "இருக்கு", "-கிறேன்" to "-றேன்", "-ுங்கள்" to "-ுங்க".
+  Off by default, because a news post or an official notice can be meant to
+  stay formal. Without it, the report says how many formal forms there are.
+- **Always flagged, never rewritten:** 17 Tamil stock phrases and 5 essay
+  structures. Rewriting them needs judgement: say what you actually saw.
+- **`detect.py`** switches to the Tamil lists when a draft is more than 30% Tamil
+  script. VOICE becomes "how much is written rather than spoken", SLOP DENSITY
+  uses the Tamil phrases. BURSTINESS is shown but does not decide the verdict:
+  short spoken Tamil lines are naturally even.
+
+The lists are general spoken Tamil, and Chennai, Madurai, Kongu and
+Puducherry Tamil differ. Edit `slop_ta.json` to how the user's audience talks,
+and always have the user read the result out loud before it ships.
 
 ## Order of operations
 

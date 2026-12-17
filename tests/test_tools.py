@@ -26,6 +26,7 @@ beats = load("ig-reel", "beats")
 hookscore = load("ig-reel", "hookscore")
 festivals = load("ig-local", "festivals")
 import datetime as dt
+detect = load("ig-human", "detect")
 LEX = humanize.load_lexicon()
 
 
@@ -151,6 +152,47 @@ class Festivals(unittest.TestCase):
         self.assertGreater(len(rows), 25)
         s = festivals.schedule(rows, dt.date(2027, 1, 1), 52)
         self.assertFalse([t for t in s["todo"] if "use YYYY-MM-DD" in t["todo"]])
+
+
+class TamilHumanizer(unittest.TestCase):
+    FORMAL = ("புதுச்சேரி கடற்கரை மிகவும் அற்புதமான இடம் ஆகும். இது நகரின் மையத்தில் அமைந்துள்ளது.\n"
+              "இன்று மாலை 6 மணிக்கு வாணவேடிக்கை நடக்கிறது. நீங்கள் அனைவரும் வாருங்கள்.\n"
+              "இங்கே பார்க்கிங் இல்லை, ஆனால் பஸ் நிலையத்திலிருந்து நடந்து வரலாம்.\n"
+              "நாங்கள் உங்களுக்காக காத்திருக்கிறோம்.\n")
+    SPOKEN = ("இன்னைக்கு சாயங்காலம் 6 மணிக்கு பீச்ல வாணவேடிக்கை.\n"
+              "பஸ் ஸ்டாண்ட்ல இருந்து நடந்தா 12 நிமிஷம் தான்.\n"
+              "பார்க்கிங் இல்ல, அதனால வண்டிய மார்க்கெட் பக்கத்துல போட்டுட்டு நடந்து வாங்க.\n"
+              "வடக்கு பக்கம் போனா கூட்டம் கம்மி, லைட்டும் நல்லா தெரியும்.\n"
+              "நாங்க போன வருஷம் 5:45க்கே போயிட்டோம். நல்ல இடம் கிடைச்சுது.\n")
+
+    def test_spoken_off_by_default(self):
+        out, rep = humanize.humanize(self.FORMAL, LEX)
+        self.assertIn("அமைந்துள்ளது", out)
+        self.assertEqual(rep["tamil"], [])
+        names = " ".join(f["name"] for f in rep["structures"])
+        self.assertIn("அற்புதமான", names)
+        self.assertIn("ஆகும்", names)
+
+    def test_formal_to_spoken(self):
+        out, _ = humanize.humanize(self.FORMAL, LEX, tamil_spoken=True)
+        for word in ["ரொம்ப", "இருக்கு", "இன்னைக்கு", "நடக்குது", "நீங்க", "வாங்க",
+                     "இங்க", "இல்ல", "ஆனா", "நாங்க", "காத்திருக்கோம்"]:
+            self.assertIn(word, out)
+        self.assertNotIn("நீங்கள்", out)
+
+    def test_hashtags_untouched_in_tamil(self):
+        out, _ = humanize.humanize("நீங்கள் வாருங்கள் #நீங்கள்", LEX, tamil_spoken=True)
+        self.assertEqual(out.strip(), "நீங்க வாங்க #நீங்கள்")
+
+    def test_detect_separates_spoken_from_formal(self):
+        _, spoken_score, verdict = detect.run(self.SPOKEN, LEX)
+        _, formal_score, _ = detect.run(self.FORMAL, LEX)
+        self.assertEqual(verdict, "PASS")
+        self.assertGreater(spoken_score - formal_score, 40)
+
+    def test_english_unchanged(self):
+        out, _ = humanize.humanize("We leverage tools \u2014 it works.", LEX, tamil_spoken=True)
+        self.assertEqual(out.strip(), "We use tools, it works.")
 
 
 if __name__ == "__main__":
