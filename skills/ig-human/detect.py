@@ -34,6 +34,7 @@ LEX = os.path.join(HERE, "slop.json")
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z']+")
+INDIC_WORD_RE = re.compile(r"[\u0900-\u0DFF]+")
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
@@ -151,6 +152,12 @@ def check_voice(text, lex):
     return clamp(score), detail
 
 
+def tamil_share(text):
+    """Share of words written in Tamil (or another Indic script)."""
+    ta = len(INDIC_WORD_RE.findall(text))
+    return ta / max(ta + len(words(text)), 1)
+
+
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
@@ -162,6 +169,7 @@ def run(text, lex):
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(text, lex)
     scores = [results[c][0] for c in CHECKS]
+    results["_tamil_share"] = tamil_share(text)
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
     verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
@@ -184,6 +192,10 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
         print(f"  {'':<13} {detail}", file=out)
     print("-" * 62, file=out)
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
+    if results.get("_tamil_share", 0) > 0.3:
+        print(f"\n  NOTE  {results['_tamil_share']:.0%} of this is in Tamil script. These checks"
+              "\n        are tuned on English: only FINGERPRINT means much here. Read the"
+              "\n        Tamil lines out loud instead, that is the real test.", file=out)
     if verdict != "PASS":
         weakest = min(CHECKS, key=lambda c: results[c][0])
         print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
@@ -210,7 +222,9 @@ def main():
         results, overall, verdict = run(text, lex)
         payload.append({
             "source": name,
-            "checks": {k: {"score": round(v[0], 1), "detail": v[1]} for k, v in results.items()},
+            "checks": {k: {"score": round(results[k][0], 1), "detail": results[k][1]}
+                       for k in CHECKS},
+            "tamil_share": round(results["_tamil_share"], 2),
             "human_score": round(overall, 1),
             "verdict": verdict,
         })

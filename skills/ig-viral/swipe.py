@@ -34,7 +34,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(HERE, "..", "ig-reel", "hooks.json")
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+WORD_RE = re.compile(r"[A-Za-z0-9$%'’\u0900-\u0DFF-]+")   # Tamil and other Indic too
 
 try:                                              # optional: score the hooks too
     sys.path.insert(0, os.path.join(HERE, "..", "ig-reel"))
@@ -63,6 +63,17 @@ def classify(hook, formulas):
     return None, "unclassified"
 
 
+def parse_count(cell):
+    """'412,000', '412K', '1.2M', '3.4b' -> int. Instagram shows counts
+    abbreviated, and stripping everything but digits turned 1.2M into 12."""
+    s = (cell or "").strip().replace(",", "").replace(" ", "").lower()
+    m = re.match(r"^(\d+(?:\.\d+)?)([kmb]?)", s)
+    if not m:
+        return None
+    mult = {"": 1, "k": 1_000, "m": 1_000_000, "b": 1_000_000_000}[m.group(2)]
+    return int(round(float(m.group(1)) * mult))
+
+
 def read_rows(path):
     raw = sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
     lines = [l for l in raw.splitlines() if l.strip() and not l.lstrip().startswith("#")]
@@ -79,13 +90,9 @@ def read_rows(path):
         if len(cells) < len(cols):
             cells += [""] * (len(cols) - len(cells))
         r = dict(zip(cols, [c.strip() for c in cells]))
-        try:
-            r["views"] = int(re.sub(r"[^\d]", "", r.get("views", "")) or 0)
-        except ValueError:
-            continue
+        r["views"] = parse_count(r.get("views")) or 0
         for k in ("followers", "median"):
-            digits = re.sub(r"[^\d]", "", r.get(k, "") or "")
-            r[k] = int(digits) if digits else None
+            r[k] = parse_count(r.get(k))
         if r["views"] and r.get("hook"):
             rows.append(r)
     return rows
@@ -135,7 +142,7 @@ def render(a, out=sys.stdout):
     print("\n" + head, file=out)
     print("=" * max(len(head), 78), file=out)
     for r in a["reels"]:
-        mult = f"{r['outlier']:.1f}x" if r["outlier"] else "   ?"
+        mult = f"{r['outlier']:.1f}x" if r["outlier"] is not None else "   ?"
         score = f"{r['hook_score']:.0f}" if r["hook_score"] is not None else " -"
         fid = f"#{r['formula_id']:<2}" if r["formula_id"] else "-  "
         print(f"  {mult:>7}  hook {score:>3}  {fid} {r['formula'][:22]:<22} "
@@ -163,7 +170,7 @@ def to_markdown(a):
              f"{a['n']} reels across {a['accounts']} accounts. "
              f"Ranked by multiple over {a['baseline']}.", ""]
     for r in a["reels"]:
-        mult = f"{r['outlier']:.1f}x" if r["outlier"] else "?"
+        mult = f"{r['outlier']:.1f}x" if r["outlier"] is not None else "?"
         lines += [f"## {mult}  {r['formula']}  ({r.get('account', '')})",
                   f"- views: {r['views']:,}  baseline: {r['baseline']:,}",
                   f"- hook score: {r['hook_score']}  words: {r['words']}",
@@ -197,7 +204,8 @@ def main():
         render(a)
     if args.out:
         path = os.path.expanduser(args.out)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if os.path.dirname(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w", encoding="utf-8").write(to_markdown(a))
         print(f"wrote {path}", file=sys.stderr)
 

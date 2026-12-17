@@ -71,7 +71,17 @@ not have the hook yet and no amount of editing fixes that.
 user actually talks. Contractions. Short lines. No sentence they would have to
 rehearse.
 
-**4. Time it.** Run `beats.py script.txt --target {length}`. Fix every flag:
+**Tamil and English.** Write in the language `voice.md` says the user speaks
+in the video. If they mix, write it the way they actually mix, not Tamil with
+English nouns translated out of it: "beach", "room" and "offer" usually stay
+in English. Write the on-screen text in the other language when the audience
+is split (Tamil voice, English cards for tourists, or the reverse), so one
+video reaches both. Never hand over a Tamil line the user has not read out
+loud: machine Tamil sounds formal and written, which is the same tell as
+written English. Ask them to say it and fix what trips.
+
+**4. Time it.** Run `beats.py script.txt --target {length}`. Tamil script is
+timed at `--wpm-ta` (default 120, set it from `voice.md`). Fix every flag:
 a hook past 3 seconds, any beat over 4 seconds, a run of beats with nothing
 concrete in them, no loop. Re-run until it is clean.
 

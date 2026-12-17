@@ -35,6 +35,17 @@ the words out loud. A line you would never say is not a draft, it is a retake.
 - **Pace:** (words per minute, if you have timed yourself reading a script.
   `beats.py --wpm` uses this. Most people are between 150 and 200.)
 
+## Language
+
+- **Spoken in my videos:** (Tamil / English / both, mixed in one video / both, separate videos)
+- **Tamil written as:** (Tamil script / Tanglish in English letters / both)
+- **On-screen text in:** (Tamil / English / both, Tamil top and English below)
+- **Caption in:** (Tamil first then English / English first then Tamil / one only)
+- **Who watches in which language:** (e.g. locals in Tamil, tourists in English)
+- **Tamil pace:** (words per minute reading a Tamil script. `beats.py --wpm-ta`
+  uses this. The default is 120, which is a guess until you time yourself.)
+- **English words I keep in English even when speaking Tamil:** (beach, room, offer...)
+
 ## My positions
 
 Three to five things I believe that some of my audience does not. These are

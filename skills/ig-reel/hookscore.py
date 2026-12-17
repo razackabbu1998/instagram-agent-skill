@@ -36,7 +36,29 @@ import re
 import statistics
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+WORD_RE = re.compile(r"[A-Za-z0-9$%'’\u0900-\u0DFF-]+")   # \u0900-\u0DFF: Tamil and other Indic
+INDIC_RE = re.compile(r"[\u0900-\u0DFF]")
+# A Tamil word takes about as long to say as 1.4 English ones (165 vs ~120 wpm),
+# so the length check counts it that way. Rough, like the rates themselves.
+TA_WORD_WEIGHT = 1.4
+
+# Tamil and Tanglish markers. Tamil glues endings onto stems ("மணிக்கு",
+# "இல்லாம"), so these match as stems inside a word, not as whole words. A
+# starter list: edit it to the way you actually talk.
+TA_STAKES = ["இல்ல", "வேண்டாம்", "தப்பு", "தவறு", "யாரும்", "ரகசியம்", "இலவசம்",
+             "நஷ்டம்", "மட்டும்", "ஆனா", "முன்னாடி", "கடைசி", "சொல்லாத", "ஏமாற",
+             "பணம்", "செலவு", "நிறுத்து", "உண்மை", "மிஸ்"]
+TANGLISH_STAKES = {"illa", "illai", "vendam", "vendaam", "thappu", "yaarum", "rakasiyam",
+                   "mattum", "aana", "munnadi", "kadaisi", "nashtam", "selavu", "unmai"}
+TA_YOU = ["நீங்க", "உங்க", "நீ ", "உன்", "உனக்கு", "உங்களுக்கு"]
+TA_ME = ["நான்", "என்", "எனக்கு", "நாங்க", "எங்க"]
+TANGLISH_YOU = {"neenga", "unga", "nee", "un", "unakku", "ungalukku"}
+TANGLISH_ME = {"naan", "naa", "en", "enakku", "naanga", "enga"}
+# Polite commands ("go", "look", "come", "do") are aimed at the viewer.
+TA_IMPERATIVES = ["போங்க", "பாருங்க", "வாங்க", "கேளுங்க", "செய்யுங்க", "பண்ணுங்க",
+                  "சொல்லுங்க", "ட்ரை", "சேவ்", "ஷேர்", "கமெண்ட்"]
+TANGLISH_IMPERATIVES = {"ponga", "poonga", "parunga", "paarunga", "vanga", "vaanga",
+                        "kelunga", "pannunga", "sollunga", "seyyunga"}
 NUMBER_RE = re.compile(
     r"\$\s?\d[\d,]*(?:\.\d+)?"                       # money, whole
     r"|\b\d[\d,]*(?:\.\d+)?\s?"                      # a figure, with or
@@ -121,7 +143,8 @@ def words(text):
 def check_length(text):
     """A hook has to land before the thumb moves. Roughly two seconds."""
     w = words(text)
-    n = len(w)
+    ta = sum(1 for x in w if INDIC_RE.search(x))
+    n = round(len(w) - ta + ta * TA_WORD_WEIGHT)   # in English-word equivalents
     secs = n / 2.75                      # ~165 words per minute, spoken
     chars = len(text.strip())
     if 5 <= n <= 12:
@@ -132,6 +155,9 @@ def check_length(text):
         score = clamp(100 - (n - 12) * 11)
     if chars > 60:                       # two lines of big on-screen text
         score -= 12
+    if ta:
+        return clamp(score), (f"{len(w)} words ({ta} Tamil), ~{secs:.1f}s spoken "
+                              "(want ~2-4s)")
     return clamp(score), f"{n} words, {chars} chars, ~{secs:.1f}s spoken (want 5-12 words)"
 
 
@@ -151,7 +177,8 @@ def check_specificity(text):
 def check_stakes(text):
     """Tension, cost, negation. Something the viewer might lose."""
     w = [x.lower().strip("'’") for x in words(text)]
-    hits = [x for x in w if x in STAKES]
+    hits = [x for x in w if x in STAKES or x in TANGLISH_STAKES]
+    hits += [s for s in TA_STAKES if s in text]
     markers = sorted(set(hits))
     if re.search(r"\$\s?\d", text):
         markers.append("a price")
@@ -178,6 +205,7 @@ def check_frontload(text):
     payload = None
     for i, token in enumerate(low):
         if (token in STAKES or token in SPOKEN_NUMBERS or token in MONEY_WORDS
+                or token in TANGLISH_STAKES or any(s in w[i] for s in TA_STAKES)
                 or NUMBER_RE.match(w[i]) or (i and PROPER_RE.match(w[i]))):
             payload = i
             break
@@ -201,11 +229,16 @@ def check_address(text):
     """Aimed at one viewer, or floating in the air."""
     low = text.lower()
     w = [x.lower().strip("'’") for x in words(text)]
-    if re.search(r"\b(you|your|you're|youre|yourself)\b", low):
+    if (re.search(r"\b(you|your|you're|youre|yourself)\b", low)
+            or any(x in TANGLISH_YOU for x in w) or any(s in text + " " for s in TA_YOU)):
         return 100.0, "speaks to the viewer"
     if w and w[0] in IMPERATIVES:
         return 90.0, f"imperative opener (\"{w[0]}\")"
-    if re.search(r"\b(i|my|me|we|our)\b", low):
+    ta_cmd = [x for x in w if x in TANGLISH_IMPERATIVES or any(s in x for s in TA_IMPERATIVES)]
+    if ta_cmd:
+        return 90.0, f"tells the viewer to do something (\"{ta_cmd[0]}\")"
+    if (re.search(r"\b(i|my|me|we|our)\b", low)
+            or any(x in TANGLISH_ME for x in w) or any(s in text for s in TA_ME)):
         return 70.0, "first person, no viewer named"
     return 35.0, "third person, nobody in the room"
 

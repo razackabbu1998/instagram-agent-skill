@@ -100,6 +100,16 @@ does tend to move those numbers, because they are measuring the same underlying
 things. That is the claim. Do not make a bigger one on the user's behalf, and
 do not tell a user their text is undetectable.
 
+## Tamil
+
+`humanize.py` strips invisible characters and typography from Tamil text the
+same way, which matters: Tamil text is where zero-width joiners turn up most.
+The slop lexicon and the five checks are English, so on a mostly Tamil draft
+`detect.py` says so and only its FINGERPRINT score means much. For Tamil the
+test is the user reading it aloud: if a line sounds like a newspaper or a
+government notice, it is the Tamil version of slop. Rewrite it the way they
+would say it to a friend.
+
 ## Order of operations
 
 1. `humanize.py draft.txt -o clean.txt --report`
