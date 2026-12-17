@@ -129,6 +129,9 @@ def pass_typographic(text, lex):
     return text, hits
 
 
+DEL = "\x00DEL\x00"         # marks where a lexicon entry deleted text
+
+
 def _match_case(src, repl):
     if not repl:
         return repl
@@ -153,10 +156,17 @@ def pass_lexical(text, lex):
             continue
         hits.append({"find": find, "replace": entry["replace"] or "(deleted)",
                      "count": len(found), "family": entry["family"]})
-        text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
+        text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]) or DEL, text)
     # Clean up after deletions. Deleting a whole clause leaves orphaned
     # punctuation behind ("system. ." or a line that now opens on a comma),
-    # and that reads worse than the slop did.
+    # and that reads worse than the slop did. A deleted opener leaves its own
+    # comma or colon after the full stop before it ("works. Let's face it,
+    # nobody" -> "works., nobody"): drop it, but only where something was
+    # deleted, so "e.g., this" is left alone.
+    text = re.sub(r",[ \t]*" + DEL + r"[ \t]*,", "", text)   # "view — X — is" -> "view is"
+    text = re.sub(r"([.!?])[ \t]*" + DEL + r"[ \t]*[,;:]+", r"\1", text)
+    text = re.sub(r"(?m)^([ \t]*)" + DEL + r"[ \t]*[,;:]+[ \t]*", r"\1", text)
+    text = text.replace(DEL, "")
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"(?m)^[ \t]*(?:[,.;:]+[ \t]*)+", "", text)
     text = re.sub(r"(?m)^[ \t](?=\S)", "", text)       # one space left by a deletion.
@@ -202,25 +212,57 @@ def scan_structures(text, lex):
     return flags
 
 
+_START = r"(?:^|(?<=(?<!\.\.)[.!?] )|(?<=(?<!\.\.)[.!?]\n)|(?<=\n))\s*([a-z][\w']*)"
+
+
+def _lower_starts(text):
+    """Each sentence that starts lower case, keyed by its first word and the
+    word after it, and by the token before it. Either key finds it again
+    after the other passes have changed the text around it."""
+    keys = set()
+    for m in re.finditer(_START, text, re.MULTILINE):
+        word = m.group(1)
+        before = text[:m.start()].split()
+        after = text[m.end():].split()
+        keys.add(("next", word, after[0] if after else ""))
+        keys.add(("prev", before[-1] if before else "", word))
+    return keys
+
+
 def restore_capitals(original, text):
     """Deleting an opener leaves the next word lower case.
 
     Only fix it for writers who capitalise their sentences in the first place:
     a deliberately lower-case voice is a style, not an artefact, and shouting
     over it would be exactly the kind of thing this script exists to stop.
+
+    And only fix the starts a deletion made. A sentence the writer began lower
+    case on purpose ("@x.y. and", "it. basically") stays as they wrote it.
+    `original` and `text` must both have URLs, handles and tags swapped for
+    the same placeholders, so the words around each start line up.
     """
     starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-z])", original)
     if not starts or sum(1 for c in starts if c.isupper()) * 2 < len(starts):
         return text
+    keep = _lower_starts(original)
+
+    def fix(m):
+        word = m.group(1)
+        before = text[:m.start()].split()
+        after = text[m.end():].split()
+        if (("next", word, after[0] if after else "") in keep
+                or ("prev", before[-1] if before else "", word) in keep):
+            return m.group(0)
+        return m.group(0)[:-len(word)] + word[0].upper() + word[1:]
+
     # "(?<!\.\.)" skips an ellipsis: "then left... ok" is one sentence.
-    return re.sub(r"(?:^|(?<=(?<!\.\.)[.!?] )|(?<=(?<!\.\.)[.!?]\n)|(?<=\n))\s*([a-z])",
-                  lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
+    return re.sub(_START, fix, text, flags=re.MULTILINE)
 
 
 def humanize(text, lex, tamil_spoken=False, tamil_lex=None):
-    raw_for_case = text
     tlex = tamil_lex or (tamil.load() if tamil else None)
     text, urls = protect_urls(text)
+    raw_for_case = text                 # same placeholders as the cleaned text
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
     text, lexi = pass_lexical(text, lex)

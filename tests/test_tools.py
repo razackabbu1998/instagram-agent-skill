@@ -46,6 +46,21 @@ class Humanize(unittest.TestCase):
         self.assertIn("@leverage_co", out)
         self.assertIn("#புதுச்சேரி", out)
 
+    def test_lower_case_start_the_writer_chose_stays(self):
+        self.assertEqual(self.clean("We leverage @x.y. and #leverage."),
+                         "We use @x.y. and #leverage.")
+        self.assertEqual(self.clean("I saw it. basically, it works."),
+                         "I saw it. basically, it works.")
+
+    def test_deleted_opener_leaves_clean_sentence(self):
+        self.assertEqual(self.clean("It works. Let's face it, nobody reads captions."),
+                         "It works. Nobody reads captions.")
+        self.assertEqual(self.clean("Great view. Picture this: the sun comes up."),
+                         "Great view. The sun comes up.")
+        self.assertEqual(self.clean("The view \u2014 here's the thing \u2014 is free."),
+                         "The view is free.")
+        self.assertEqual(self.clean("Use it, e.g., daily."), "Use it, e.g., daily.")
+
     def test_no_capital_after_ellipsis(self):
         self.assertEqual(self.clean("I said hi\u2026 then left. Ok."), "I said hi... then left. Ok.")
 
