@@ -35,11 +35,16 @@ HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
                          # rather than many generic ones, can improve both your
                          # content's performance and people's experience".
 
-HASHTAG_RE = re.compile(r"(?:^|\s)(#[A-Za-z0-9_]+)")
+# Any run of non-space, non-punctuation characters: #café and #புதுச்சேரி count.
+# (\w alone stops at the vowel signs Tamil, Hindi and Thai are written with.)
+HASHTAG_RE = re.compile(r"(?:^|\s)(#[^\s#@.,!?;:()\[\]{}\"'“”‘’]+)")
 MENTION_RE = re.compile(r"(?:^|\s)(@[A-Za-z0-9_.]+)")
 LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app)/\S*",
                      re.IGNORECASE)
-EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿←-⇿️]")
+EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿←-⇿]")
+# Skin tones, variation selectors and the parts of a ZWJ family are one emoji
+# on screen, so they are dropped before counting.
+EMOJI_PARTS_RE = re.compile(r"\u200d.|[\ufe0f\U0001F3FB-\U0001F3FF]", re.DOTALL)
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
 
 ASKS = [
@@ -85,7 +90,7 @@ def analyse(text, cut=TRUNCATE, keywords=None):
     tags = HASHTAG_RE.findall(stripped)
     mentions = MENTION_RE.findall(stripped)
     links = LINK_RE.findall(stripped)
-    emoji = EMOJI_RE.findall(stripped)
+    emoji = EMOJI_RE.findall(EMOJI_PARTS_RE.sub("", stripped))
     window = visible_window(stripped, cut)
     truncated = chars > cut
     asks = [name for pattern, name in ASKS if pattern.search(stripped)]

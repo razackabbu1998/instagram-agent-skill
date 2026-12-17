@@ -36,7 +36,10 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
-URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
+# Links, emails, @handles and #hashtags are names, not prose. Rewriting
+# "#leverage" to "#use" changes which tag the post is filed under.
+URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+"
+                    r"|(?<![\w&])#[^\s#@.,!?;:()\[\]{}\"'“”‘’]+|(?<![\w&])@\w(?:[\w.]*\w)?")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 
 
@@ -54,7 +57,7 @@ def _cp(spec):
 
 
 def protect_urls(text):
-    """Swap URLs for placeholders so no pass rewrites inside a link."""
+    """Swap URLs, handles and tags for placeholders so no pass rewrites them."""
     found = []
 
     def stash(m):
@@ -199,7 +202,8 @@ def restore_capitals(original, text):
     starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-z])", original)
     if not starts or sum(1 for c in starts if c.isupper()) * 2 < len(starts):
         return text
-    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))\s*([a-z])",
+    # "(?<!\.\.)" skips an ellipsis: "then left... ok" is one sentence.
+    return re.sub(r"(?:^|(?<=(?<!\.\.)[.!?] )|(?<=(?<!\.\.)[.!?]\n)|(?<=\n))\s*([a-z])",
                   lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
 
 
