@@ -33,6 +33,37 @@ and the last frames play to nobody, which is exactly where people put the ask.
 Put the ask at frame 4, not frame 7. Completion drops with every tap and the
 ask should be seen by the people who are still there.
 
+## The daily "today in your city" story
+
+For a business tied to one place, the easiest daily story is the local one:
+what the day looks like, what is on, what to watch out for. It is useful every
+single day, so people keep tapping, and it keeps the account in their head
+for when they plan a trip. One tool lives in this folder and it runs:
+
+```bash
+python3 daily.py --config ~/.claude/instagram/story.json        # today
+python3 daily.py --config ~/.claude/instagram/story.json --date 2027-01-14
+```
+
+Copy `templates/story.json` to `~/.claude/instagram/story.json` and set the
+place, its Tamil name, latitude and longitude (Puducherry is about 11.93,
+79.83; take yours from Google Maps), the ad days and the one ad line.
+
+It prints five frames, in Tamil and English (or `--lang en` / `--lang ta`):
+
+| frame | what | where it comes from |
+| --- | --- | --- |
+| **1 OPEN** | good morning, the date, sunrise and sunset | **calculated** from your location. Good to about a minute for a flat horizon |
+| **2 TODAY** | the festival or event on today, or one place worth going | `festivals.tsv`, confirmed and fixed dates only |
+| **3 HEADS UP** | weather, road, beach or temple closures | **you fill it** on the morning, from IMD or an official source. Never guessed; drop the line if there is nothing |
+| **4 ASK** | one sticker | a **countdown** if an event is within 7 days, otherwise a poll, quiz or question box that changes by weekday |
+| **5 CLOSE** | a local tip; on ad days, one line from the business and a link sticker | `story.json`. Two ad days a week by default: the rest of the week the story is just useful |
+
+Anything it cannot know comes back as `{{... - check}}`. Fill every one before
+posting, and shoot frame 1 that morning: yesterday's sky is a lie people can
+see. Run the text through `/ig-human` (with `--tamil-spoken` for Tamil) like
+anything else.
+
 ## The stickers, and what each is actually for
 
 | sticker | job | use when |

@@ -96,6 +96,7 @@ SAT  -
 SUN  6:00pm  REEL      STORY    #21 Mid-Sentence    - the refund email
 
 STORIES  every day, 3 to 5 frames, question box on Thursday.
+         (local business: python3 ../ig-story/daily.py --config ~/.claude/instagram/story.json)
 
 ENGAGE  (5 reach / 3 peers / 2 buyers)
   ...
