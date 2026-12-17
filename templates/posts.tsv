@@ -1,0 +1,8 @@
+# posts.tsv - one row per post, from Instagram Insights plus your own booking record.
+# Copy to ~/.claude/instagram/posts.tsv. Lines starting with # are ignored. Tab-separated.
+# type: guide or offer (or leave blank and fill caption, and localcheck.py decides).
+# bookings: only bookings you can tie to this post. Leave blank if you do not know; blank is not 0.
+# The two rows below are examples: delete them.
+date	type	format	reach	saves	shares	dms	bookings	revenue	caption
+# 2027-01-03	guide	reel	8,400	310	95	14	2		sunrise guide, Promenade Beach
+# 2027-01-05	offer	carousel	2.1K	12	3	6	1		weekend room offer

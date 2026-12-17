@@ -29,6 +29,7 @@ import datetime as dt
 detect = load("ig-human", "detect")
 daily = load("ig-story", "daily")
 langsort = load("ig-reply", "langsort")
+mix = load("ig-audit", "mix")
 LEX = humanize.load_lexicon()
 
 
@@ -259,6 +260,39 @@ class Replies(unittest.TestCase):
     def test_order_and_handles(self):
         a = langsort.analyse("@a: nice\n@b: worst stay, dirty\n@c: room evlo?")
         self.assertEqual([i["handle"] for i in a["items"]], ["@b", "@c", "@a"])
+
+
+class GuideVsOffer(unittest.TestCase):
+    HEAD = "date\ttype\treach\tsaves\tshares\tdms\tbookings\tcaption\n"
+
+    def run_tsv(self, body):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "posts.tsv")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(self.HEAD + body)
+            return mix.analyse(mix.read_posts(p))
+
+    def test_per_reach_and_totals(self):
+        guides = "".join(f"d\tguide\t10K\t300\t80\t10\t2\t\n" for _ in range(6))
+        offers = "".join(f"d\toffer\t2,000\t10\t2\t6\t1\t\n" for _ in range(5))
+        a = self.run_tsv(guides + offers)
+        f = {x["metric"]: x for x in a["findings"]}
+        self.assertTrue(f["saves"]["lead"].startswith("guides"))
+        self.assertTrue(f["bookings"]["lead"].startswith("offers"))   # 0.5 vs 0.2 per 1k
+        self.assertEqual((a["guide"]["bookings"]["total"], a["offer"]["bookings"]["total"]), (12, 5))
+        self.assertIn("guides fill the funnel", a["notes"][0])
+
+    def test_blank_bookings_are_not_zero(self):
+        a = self.run_tsv("d\tguide\t1000\t10\t1\t1\t\t\nd\toffer\t1000\t1\t0\t1\t1\t\n")
+        self.assertEqual(a["guide"]["bookings"]["n"], 0)
+        self.assertFalse([x for x in a["findings"] if x["metric"] == "bookings"])
+
+    def test_small_samples_say_so_and_caption_classifies(self):
+        a = self.run_tsv("d\t\t1000\t10\t1\t1\t\tBook now! 20% off our rooms. DM us to book.\n"
+                         "d\tguide\t1.2K\t10\t1\t1\t\t\n")
+        self.assertEqual(a["offer"]["n"], 1)
+        self.assertIn("too few", a["findings"][0]["confidence"])
+        self.assertTrue(any("typed from the caption" in n for n in a["notes"]))
 
 
 if __name__ == "__main__":
