@@ -121,6 +121,28 @@ Inside a guide post, one line, at the end:
 The offer post (1 in 5) says the price and the dates plainly, and still ends
 with one real local tip so it is worth saving.
 
+## Tamil and English
+
+Locals search and watch in Tamil. Visitors from outside the state and abroad
+watch in English. A local guide account needs both, and `voice.md` says how
+the user does it. If it does not, ask.
+
+- **One video, both audiences:** speak in one language, put the on-screen
+  text in the other. Times, prices and place names on screen in both: "6 PM /
+  மாலை 6 மணி".
+- **Caption:** the language of the person most likely to act goes first,
+  because only the first 125 characters show. Then a blank line, then the
+  other language. Keep WHEN and WHERE inside the first 125 in the first one.
+- **Place names:** write them the way the sign and Google Maps write them, so
+  people can search. Add the Tamil name once.
+- **Hashtags:** five at most, mixed: one Tamil tag (#புதுச்சேரி), the
+  English city tag (#pondicherry), and the area or event tag.
+- **Tanglish** (Tamil in English letters) is fine for captions and comments if
+  that is how the user writes. `localcheck.py` reads Tamil script and common
+  Tanglish words.
+- **News in Tamil:** quote the official Tamil wording when it exists, rather
+  than translating the English notice back.
+
 ## Local news: the lines not to cross
 
 - Only report what an official or primary source says, and name the source.

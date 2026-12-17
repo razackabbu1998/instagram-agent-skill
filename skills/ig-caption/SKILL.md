@@ -53,6 +53,15 @@ Hashtags    up to five, on their own line at the bottom, or none.
 Limit is 2,200 characters and almost nothing needs 2,200. A caption that earns
 the tap and then delivers 600 characters beats one that delivers 1,800.
 
+## Tamil and English captions
+
+If the user posts in both, the first 125 characters go in the language of the
+person most likely to act on this post, and the other language follows after
+a blank line. Do not alternate line by line: the feed window then shows half
+a sentence in each. Tamil script is long in characters, so check the
+`caption.py` box: the cut often lands earlier than it looks. Tamil hashtags
+count toward the five like any other.
+
 ## Hashtags, honestly
 
 Hashtags are not a reach lever any more, and the platform has now said so with

@@ -13,10 +13,17 @@ are close enough to plan an edit and not a substitute for recording it. Set
 your own rate with --wpm once you have timed yourself reading a script out
 loud: most people land between 150 and 200, and the default here is 165.
 
+Tamil (and the other Indic scripts) is timed at its own rate, --wpm-ta,
+default 120. Tamil words carry more syllables each, so a Tamil line takes
+longer per word than an English one. 120 is a rough starting point, not a
+measurement: time yourself reading a Tamil script once and set it. Tanglish
+(Tamil in English letters) is counted as English words.
+
 Usage
   python3 beats.py script.txt
   python3 beats.py script.txt --target 30
   python3 beats.py script.txt --wpm 185 --target 45
+  python3 beats.py tamil_script.txt --wpm-ta 110 --target 30
   pbpaste | python3 beats.py -
   python3 beats.py script.txt --json
 """
@@ -26,7 +33,10 @@ import json
 import re
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+# \u0900-\u0DFF: Devanagari to Sinhala, which covers Tamil (\u0B80-\u0BFF) and
+# the vowel signs that \w alone does not match.
+WORD_RE = re.compile(r"[A-Za-z0-9$%'’\u0900-\u0DFF-]+")
+INDIC_RE = re.compile(r"[\u0900-\u0DFF]")
 SENT_RE = re.compile(r"[^.!?]+[.!?]*")
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
 STOPWORDS = {
@@ -47,6 +57,13 @@ def words(text):
     return WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", text))
 
 
+def seconds(text, wps, wps_ta):
+    """Speaking time: English and Tamil words each at their own rate."""
+    ws = words(text)
+    ta = sum(1 for w in ws if INDIC_RE.search(w))
+    return (len(ws) - ta) / wps + ta / wps_ta
+
+
 def pretty(token):
     """Put the thousands separator back for display."""
     return re.sub(r"(\d)(?=(\d{3})+$)", r"\1,", token)
@@ -57,13 +74,13 @@ def tc(seconds):
     return f"{int(m)}:{s:04.1f}"
 
 
-def split_beats(raw, wps):
+def split_beats(raw, wps, wps_ta):
     """One line is one beat, unless a line is too long to be one."""
     beats = []
     for line in [l.strip() for l in raw.splitlines()]:
         if not line:
             continue
-        if len(words(line)) / wps <= MAX_BEAT * 1.5:
+        if seconds(line, wps, wps_ta) <= MAX_BEAT * 1.5:
             beats.append(line)
             continue
         # Long paragraph: break it at sentence ends so the timings mean
@@ -72,7 +89,7 @@ def split_beats(raw, wps):
         buf = ""
         for part in parts:
             candidate = (buf + " " + part).strip()
-            if buf and len(words(candidate)) / wps > MAX_BEAT:
+            if buf and seconds(candidate, wps, wps_ta) > MAX_BEAT:
                 beats.append(buf)
                 buf = part
             else:
@@ -82,16 +99,18 @@ def split_beats(raw, wps):
     return beats
 
 
-def analyse(raw, wpm=165, target=None):
+def analyse(raw, wpm=165, target=None, wpm_ta=120):
     wps = wpm / 60.0
-    beats = split_beats(raw, wps)
+    wps_ta = wpm_ta / 60.0
+    beats = split_beats(raw, wps, wps_ta)
+    has_ta = bool(INDIC_RE.search(raw))
     if not beats:
         return None
 
     rows, clock = [], 0.0
     for i, text in enumerate(beats):
         n = len(words(text))
-        dur = n / wps
+        dur = seconds(text, wps, wps_ta)
         rows.append({
             "n": i + 1,
             "start": round(clock, 2),
@@ -167,7 +186,7 @@ def analyse(raw, wpm=165, target=None):
                          "or shoot it short. Short is usually right.")
 
     return {
-        "wpm": wpm, "target": target,
+        "wpm": wpm, "wpm_ta": wpm_ta if has_ta else None, "target": target,
         "total_seconds": round(total, 2),
         "total_words": sum(r["words"] for r in rows),
         "beats": rows,
@@ -177,14 +196,15 @@ def analyse(raw, wpm=165, target=None):
 
 def render(a, out=sys.stdout):
     head = (f"BEAT SHEET  ·  {a['total_words']} words  ·  ~{a['total_seconds']:.1f}s "
-            f"at {a['wpm']} wpm" + (f"  ·  target {a['target']}s" if a["target"] else ""))
+            f"at {a['wpm']:g} wpm"
+            + (f" (Tamil {a['wpm_ta']:g})" if a.get("wpm_ta") else "") + (f"  ·  target {a['target']}s" if a["target"] else ""))
     print("\n" + head, file=out)
     print("=" * max(len(head), 72), file=out)
     for r in a["beats"]:
-        label = f"{r['label']:<8}" if r["label"] else " " * 8
+        label = f"{r['label']:<9}" if r["label"] else " " * 9
         print(f"  {tc(r['start'])}  {r['dur']:4.1f}s  {label}{r['text']}", file=out)
         for f in r["flags"]:
-            print(f"  {'':>6}  {'':>5}  {'':<8}^ {f}", file=out)
+            print(f"  {'':>6}  {'':>5}  {'':<9}^ {f}", file=out)
     print("-" * max(len(head), 72), file=out)
     for n in a["notes"]:
         print(f"  - {n}", file=out)
@@ -195,12 +215,14 @@ def main():
     ap = argparse.ArgumentParser(description="Time a Reel script into a beat sheet.")
     ap.add_argument("input", nargs="?", default="-", help="script file, or - for stdin")
     ap.add_argument("--wpm", type=float, default=165, help="speaking rate (default 165)")
+    ap.add_argument("--wpm-ta", type=float, default=120,
+                    help="speaking rate for Tamil-script words (default 120, time yourself)")
     ap.add_argument("--target", type=float, help="target length in seconds")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    a = analyse(raw, wpm=args.wpm, target=args.target)
+    a = analyse(raw, wpm=args.wpm, target=args.target, wpm_ta=args.wpm_ta)
     if not a:
         print("empty script", file=sys.stderr)
         sys.exit(2)

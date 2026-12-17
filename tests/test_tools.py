@@ -22,6 +22,8 @@ humanize = load("ig-human", "humanize")
 caption = load("ig-caption", "caption")
 swipe = load("ig-viral", "swipe")
 local = load("ig-local", "localcheck")
+beats = load("ig-reel", "beats")
+hookscore = load("ig-reel", "hookscore")
 LEX = humanize.load_lexicon()
 
 
@@ -92,6 +94,29 @@ class Local(unittest.TestCase):
         self.assertIn("Good mix", mix["note"])
         _, _, mix = local.week(self.GUIDE + "\n---\n" + ad)
         self.assertIn("Too many ads", mix["note"])
+
+
+class Tamil(unittest.TestCase):
+    LINE = "புதுச்சேரி கடற்கரைக்கு காலை 5:40 மணிக்கு போங்க, 6 மணிக்கு இல்ல."
+
+    def test_beats_times_tamil(self):
+        a = beats.analyse(self.LINE, wpm=165, wpm_ta=120)
+        self.assertEqual(a["total_words"], 10)
+        self.assertGreater(a["total_seconds"], 4)
+
+    def test_hook_reads_tamil(self):
+        results, _, _, _ = hookscore.run(self.LINE)
+        self.assertGreaterEqual(results["STAKES"][0], 70)
+        self.assertGreaterEqual(results["ADDRESS"][0], 90)
+
+    def test_english_hook_scores_unchanged(self):
+        _, overall, _, _ = hookscore.run("I lost $18,000 because of one missing contract.")
+        self.assertAlmostEqual(overall, 81.4, places=1)
+
+    def test_local_tamil_guide(self):
+        a = local.analyse("சனிக்கிழமை காலை 5:40 மணிக்கு கடற்கரைக்கு போங்க. பஸ் ஸ்டாண்டில் "
+                          "இருந்து 12 நிமிடம் நடந்து. அனுமதி இலவசம். டிப்ஸ்: வடக்கு பக்கம் கூட்டம் இருக்காது.")
+        self.assertEqual((a["kind"], a["verdict"]), ("GUIDE", "READY"))
 
 
 if __name__ == "__main__":

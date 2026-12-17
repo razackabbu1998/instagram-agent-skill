@@ -46,10 +46,53 @@ PROMO = (r"\bbook now\b|\bbook today\b|\bbook your\b|\boffer\b|\bdiscount\b|\b\d
          r"|\blink in bio\b|\bour (?:rooms?|hotel|stay|package|menu|cafe|restaurant|shop|store)\b"
          r"|\bstay with us\b|\bspecial price\b|\bstarting (?:at|from)\b|\bbest price\b"
          r"|\bpackage\b|\breserve\b|\bavailability\b")
+# Tamil and Tanglish. Tamil words take endings ("கடற்கரைக்கு", "மணிக்கு"), so
+# Tamil stems match anywhere in a word; Tanglish matches as the start of a word.
+# A starter list: add the words you actually use.
+TA = {
+    "WHEN": ["இன்று", "இன்னைக்கு", "நாளை", "நாளைக்கு", "மணி", "காலை", "மாலை", "இரவு",
+             "சனி", "ஞாயிறு", "திங்கள்", "வெள்ளி", "வார இறுதி", "சூரிய உதய", "ஜனவரி",
+             "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே ", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்",
+             "அக்டோபர்", "நவம்பர்", "டிசம்பர்"],
+    "WHERE": ["அருகில்", "பக்கத்தில்", "பக்கம்", "எதிரில்", "கடற்கரை", "பீச்", "கோவில்",
+              "கோயில்", "சர்ச்", "தெரு", "சாலை", "ரோடு", "மார்க்கெட்", "சந்தை", "பூங்கா",
+              "ஏரி", "ஸ்டேஷன்", "நிலையம்", "📍"],
+    "HOW": ["நடந்து", "நடை", "பஸ்", "பேருந்து", "ஆட்டோ", "டாக்சி", "ரயில்", "டிரெயின்",
+            "படகு", "பைக்", "பார்க்கிங்", "நிமிடம்", "நிமிஷம்", "கி.மீ", "கிமீ", "வழி"],
+    "COST": ["இலவசம்", "ஃப்ரீ", "ரூபாய்", "ரூ.", "கட்டணம்", "டிக்கெட்", "செலவு"],
+    "TIP": ["டிப்ஸ்", "டிப்", "கூட்டம்", "முன்னாடி", "தவிர்", "மறக்காம", "ரகசியம்",
+            "உள்ளூர்", "லோக்கல்", "சீக்கிரம்", "மூடப்பட"],
+    "PROMO": ["புக் பண்ணுங்க", "புக்கிங்", "ஆஃபர்", "தள்ளுபடி", "எங்க ரூம்", "எங்கள் ஹோட்டல்",
+              "டிஎம் பண்ணுங்க", "கால் பண்ணுங்க", "லிமிடெட்"],
+}
+TANGLISH = {
+    "WHEN": ["inniki", "inniku", "innaiku", "naalai", "naalaiku", "kaalai", "kalaila",
+             "saayangalam", "raathiri", "night"],
+    "WHERE": ["pakkathula", "pakkam", "kitta", "edhire", "kadarkarai", "kovil", "theru"],
+    "HOW": ["nadandhu", "nadanthu", "bus-la", "auto-la", "nimisham"],
+    "COST": ["ilavasam", "rubaai", "kattanam"],
+    "TIP": ["munnadi", "kootam", "koottam", "seekiram", "marakkama", "local-a", "locals"],
+    "PROMO": ["book pannunga", "dm pannunga", "call pannunga", "offer-la"],
+}
+
+
+def _ta(kind):
+    parts = [re.escape(s) for s in TA[kind]]
+    parts += [r"\b" + re.escape(s) for s in TANGLISH[kind]]
+    return "|".join(parts)
+
+
+WHEN_ALL = f"(?:{DAY})|(?:{TIME})|{_ta('WHEN')}"
+WHERE += "|" + _ta("WHERE")
+HOW += "|" + _ta("HOW")
+COST += "|" + _ta("COST")
+TIP += "|" + _ta("TIP")
+PROMO += "|" + _ta("PROMO")
+
 PLACEHOLDER = re.compile(r"\{\{[^}]*\}\}")
 
 CHECKS = [
-    ("WHEN", re.compile(f"(?:{DAY})|(?:{TIME})", re.IGNORECASE),
+    ("WHEN", re.compile(WHEN_ALL, re.IGNORECASE),
      "no day, date or time. A guide without WHEN is a mood board"),
     ("WHERE", re.compile(WHERE, re.IGNORECASE),
      "no place or landmark. Name it and tag the location"),

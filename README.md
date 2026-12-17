@@ -23,7 +23,7 @@ see it.
 Paste this into Claude:
 
 ```
-https://github.com/Jakeschincariol/instagram-agent-skill
+https://github.com/razackabbu1998/instagram-agent-skill
 
 Install this skill, then confirm /ig-reel works.
 ```
@@ -31,14 +31,14 @@ Install this skill, then confirm /ig-reel works.
 Or do it yourself, in Claude Code:
 
 ```bash
-git clone https://github.com/Jakeschincariol/instagram-agent-skill.git
+git clone https://github.com/razackabbu1998/instagram-agent-skill.git
 cp -r instagram-agent-skill/skills/ig-* ~/.claude/skills/
 ```
 
 Or as a plugin:
 
 ```
-/plugin marketplace add Jakeschincariol/instagram-agent-skill
+/plugin marketplace add razackabbu1998/instagram-agent-skill
 /plugin install instagram-agent
 ```
 
@@ -282,6 +282,22 @@ would rather know. The measurement script is not in the repo because it depends
 on `yt-dlp`, but the method is four lines and is written out in
 [`/ig-viral`](skills/ig-viral/SKILL.md).
 
+## Tamil and English
+
+Videos, captions and local posts can be in Tamil, English or both.
+
+- `beats.py` times Tamil-script words at their own rate (`--wpm-ta`, default
+  120, a starting guess: time yourself and set it).
+- `hookscore.py` counts Tamil words, and reads common Tamil and Tanglish
+  stakes words and polite commands ("போங்க", "paarunga").
+- `caption.py` counts Tamil hashtags toward the five-tag cap.
+- `localcheck.py` reads Tamil and Tanglish for when, where, how, cost and tips.
+- `detect.py` says when a draft is mostly Tamil, because its checks are
+  tuned on English.
+
+Fill in the Language section of `templates/voice.md` so every skill knows which
+language goes where.
+
 ## The fine print, which is the honest part
 
 **These skills do not post to Instagram.** There is a real Content Publishing
@@ -346,7 +362,10 @@ tests/test_tools.py                regression tests: python3 -m unittest discove
 
 ## Credit
 
-Made by Jake Schincariol, [opusjake.ai](https://opusjake.ai).
+Originally made by Jake Schincariol, [opusjake.ai](https://opusjake.ai), as
+[Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill).
+This fork, with `/ig-local` and Tamil and English support, is maintained at
+[razackabbu1998/instagram-agent-skill](https://github.com/razackabbu1998/instagram-agent-skill).
 
 Sibling repo, same idea for a different platform:
 [linkedin-agent-skill](https://github.com/Jakeschincariol/linkedin-agent-skill).
