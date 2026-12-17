@@ -21,6 +21,7 @@ def load(skill, name):
 humanize = load("ig-human", "humanize")
 caption = load("ig-caption", "caption")
 swipe = load("ig-viral", "swipe")
+local = load("ig-local", "localcheck")
 LEX = humanize.load_lexicon()
 
 
@@ -68,6 +69,29 @@ class Swipe(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("120.0x", r.stdout)
             self.assertTrue(os.path.exists(os.path.join(d, "swipe.md")))
+
+
+class Local(unittest.TestCase):
+    GUIDE = ("Go to Promenade Beach at 5:40am. Sat 21 Dec. Free entry. "
+             "12 min walk from the bus stand. Tip: the north end has no crowd.")
+
+    def test_full_guide_is_ready(self):
+        a = local.analyse(self.GUIDE)
+        self.assertEqual((a["kind"], a["verdict"]), ("GUIDE", "READY"))
+
+    def test_bare_ad_is_offer(self):
+        self.assertEqual(local.analyse("Book now! 20% off our rooms. DM us to book.")["kind"], "OFFER")
+
+    def test_placeholder_blocks_posting(self):
+        self.assertEqual(local.analyse(self.GUIDE + " Gate opens {{time - check}}.")["verdict"], "FIX")
+
+    def test_week_mix(self):
+        ad = "Book now! 20% off our rooms. DM us to book."
+        _, _, mix = local.week("\n---\n".join([self.GUIDE] * 4 + [ad]))
+        self.assertEqual((mix["guides"], mix["offers"]), (4, 1))
+        self.assertIn("Good mix", mix["note"])
+        _, _, mix = local.week(self.GUIDE + "\n---\n" + ad)
+        self.assertIn("Too many ads", mix["note"])
 
 
 if __name__ == "__main__":

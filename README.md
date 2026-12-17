@@ -1,6 +1,6 @@
 # The Instagram agent skill
 
-Thirteen Claude skills that run an Instagram account. Free, MIT, no signup, no
+Fourteen Claude skills that run an Instagram account. Free, MIT, no signup, no
 API key, nothing to connect.
 
 One of them writes your Reels off 26 hook formulas and scores the hook before
@@ -8,7 +8,8 @@ you waste a take on it. One goes and finds the reels that are actually working
 in your niche and ranks them by how far each beat its own account. One writes
 the caption and shows you exactly what the feed shows before the "... more".
 One scores your profile out of 100 and rewrites what lost points. One plans the
-week.
+week. One turns local events, special places, timings and directions into posts
+people save, with your business as one line inside them instead of an ad.
 
 And one is the humanizer, which is the reason the rest are usable. It strips
 the em dashes, the slop vocabulary and the invisible watermark characters out
@@ -43,7 +44,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the five Python tools, which is most
+of a chat and it runs as a mode. You lose the six Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -52,7 +53,7 @@ reels and say "write my voice.md from these". Every skill reads that file. It
 matters more here than on other platforms, because you have to say the words
 out loud.
 
-## The thirteen
+## The fourteen
 
 | command | what it does |
 | --- | --- |
@@ -68,9 +69,10 @@ out loud.
 | `/ig-reply` | The thread under your own post. Sorts into keyword / lead / substance / question / support / noise, then writes in that order. |
 | `/ig-dm` | The keyword delivery, the first message, the collab pitch, and the two follow-ups. Two. |
 | `/ig-repurpose` | One video, podcast or newsletter into a week of reels and carousels that each stand alone. |
+| `/ig-local` | Local events, special places, timings and how to get there, as guide posts. Four real posts to every ad, and the ad is one line inside the guide. |
 | `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
 
-## The five tools that actually run
+## The six tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
 your text.
@@ -195,6 +197,19 @@ After `humanize.py`, with the flagged structures still unrewritten:
 ```
   HUMAN SCORE   ###################.....  79.7   PASS    (+47.2)
 ```
+
+### The local guide check
+
+```bash
+python3 localcheck.py post.txt              # guide or ad? six questions answered?
+python3 localcheck.py week.txt --week       # posts split by ---, checks the 4:1 mix
+```
+
+Checks that a local post answers WHAT, WHEN, WHERE, HOW to get there, COST and
+a local TIP, counts the selling lines, and refuses to pass a post that still
+has a `{{time - check}}` placeholder in it. It reads words, not facts: it can
+say a time is missing, not that the time is right. Fill `templates/local.md`
+with your own checked places and timings first.
 
 ### The swipe file
 
@@ -322,8 +337,11 @@ skills/ig-human/slop.json          the lexicon: 154 terms, 18 invisible classes,
 skills/ig-human/humanize.py        the three cleaning passes
 skills/ig-human/detect.py          the five-check panel
 skills/ig-viral/swipe.py           outlier ranking and formula classification
+skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
+templates/local.md                 your checked local places, timings and routes
+tests/test_tools.py                regression tests: python3 -m unittest discover tests
 ```
 
 ## Credit
