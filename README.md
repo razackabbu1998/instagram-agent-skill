@@ -1,5 +1,7 @@
 # The Instagram agent skill
 
+[![tests](https://github.com/razackabbu1998/instagram-agent-skill/actions/workflows/tests.yml/badge.svg)](https://github.com/razackabbu1998/instagram-agent-skill/actions/workflows/tests.yml)
+
 Fourteen Claude skills that run an Instagram account. Free, MIT, no signup, no
 API key, nothing to connect.
 
@@ -421,6 +423,7 @@ templates/festivals.tsv            Tamil and all-India festivals, holidays, seas
 templates/story.json               your place, location and ad days for the daily story
 templates/posts.tsv                your posts' Insights and tracked bookings, for mix.py
 tests/test_tools.py                regression tests: python3 -m unittest discover tests
+.github/workflows/tests.yml        runs the tests on GitHub on every push and pull request
 ```
 
 ## Credit
