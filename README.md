@@ -311,8 +311,13 @@ Videos, captions and local posts can be in Tamil, English or both.
   stakes words and polite commands ("போங்க", "paarunga").
 - `caption.py` counts Tamil hashtags toward the five-tag cap.
 - `localcheck.py` reads Tamil and Tanglish for when, where, how, cost and tips.
-- `detect.py` says when a draft is mostly Tamil, because its checks are
-  tuned on English.
+- `humanize.py` flags Tamil stock phrases ("மறக்க முடியாத அனுபவம்") and
+  newspaper structures ("என்பது குறிப்பிடத்தக்கது"), and with `--tamil-spoken`
+  turns formal written Tamil into spoken Tamil ("இருக்கிறது" to "இருக்கு",
+  "நீங்கள்" to "நீங்க"). The lists are in
+  [`slop_ta.json`](skills/ig-human/slop_ta.json); edit them for your dialect.
+- `detect.py` scores mostly-Tamil drafts on the Tamil lists: written-vs-spoken
+  Tamil and Tamil stock phrases.
 
 Fill in the Language section of `templates/voice.md` so every skill knows which
 language goes where.
@@ -371,6 +376,8 @@ skills/ig-caption/caption.py       the truncation preview and the caption linter
 skills/ig-human/slop.json          the lexicon: 154 terms, 18 invisible classes, 16 tells
 skills/ig-human/humanize.py        the three cleaning passes
 skills/ig-human/detect.py          the five-check panel
+skills/ig-human/slop_ta.json       Tamil: formal-to-spoken forms, stock phrases, tells
+skills/ig-human/tamil.py           the Tamil passes, shared by humanize.py and detect.py
 skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
 skills/ig-local/festivals.py       festival calendar to a five-post schedule per event

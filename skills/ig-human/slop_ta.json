@@ -1,0 +1,346 @@
+{
+  "version": "1.0",
+  "note": "Tamil lexicon for humanize.py and detect.py. 'spoken' and 'suffixes' turn formal written Tamil into everyday spoken Tamil, only with --tamil-spoken. 'slop' and 'structures' are always flagged, never auto-rewritten. A starter list in general spoken Tamil: dialects differ (Chennai, Madurai, Kongu, Puducherry), so edit it to how your audience talks.",
+  "spoken": [
+    {
+      "find": "இருக்கிறோம்",
+      "replace": "இருக்கோம்"
+    },
+    {
+      "find": "இருக்கிறேன்",
+      "replace": "இருக்கேன்"
+    },
+    {
+      "find": "இருக்கிறீர்கள்",
+      "replace": "இருக்கீங்க"
+    },
+    {
+      "find": "இருக்கிறார்கள்",
+      "replace": "இருக்காங்க"
+    },
+    {
+      "find": "இருக்கின்றன",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "இருக்கின்றது",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "இருக்கிறது",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "உள்ளன",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "உள்ளது",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "அமைந்துள்ளது",
+      "replace": "இருக்கு"
+    },
+    {
+      "find": "மூடப்பட்டுள்ளது",
+      "replace": "மூடியிருக்கு"
+    },
+    {
+      "find": "திறக்கப்பட்டுள்ளது",
+      "replace": "திறந்திருக்கு"
+    },
+    {
+      "find": "இல்லை",
+      "replace": "இல்ல"
+    },
+    {
+      "find": "வேண்டும்",
+      "replace": "வேணும்"
+    },
+    {
+      "find": "ஆனால்",
+      "replace": "ஆனா"
+    },
+    {
+      "find": "ஏனெனில்",
+      "replace": "ஏன்னா"
+    },
+    {
+      "find": "எனவே",
+      "replace": "அதனால"
+    },
+    {
+      "find": "மிகவும்",
+      "replace": "ரொம்ப"
+    },
+    {
+      "find": "இப்போது",
+      "replace": "இப்போ"
+    },
+    {
+      "find": "அப்போது",
+      "replace": "அப்போ"
+    },
+    {
+      "find": "எப்போது",
+      "replace": "எப்போ"
+    },
+    {
+      "find": "இங்கே",
+      "replace": "இங்க"
+    },
+    {
+      "find": "அங்கே",
+      "replace": "அங்க"
+    },
+    {
+      "find": "எங்கே",
+      "replace": "எங்க"
+    },
+    {
+      "find": "இன்று",
+      "replace": "இன்னைக்கு"
+    },
+    {
+      "find": "நேற்று",
+      "replace": "நேத்து"
+    },
+    {
+      "find": "அவர்கள்",
+      "replace": "அவங்க"
+    },
+    {
+      "find": "இவர்கள்",
+      "replace": "இவங்க"
+    },
+    {
+      "find": "நீங்கள்",
+      "replace": "நீங்க"
+    },
+    {
+      "find": "நாங்கள்",
+      "replace": "நாங்க"
+    },
+    {
+      "find": "உங்கள்",
+      "replace": "உங்க"
+    },
+    {
+      "find": "எங்கள்",
+      "replace": "எங்க"
+    },
+    {
+      "find": "பற்றி",
+      "replace": "பத்தி"
+    },
+    {
+      "find": "எல்லோரும்",
+      "replace": "எல்லாரும்"
+    },
+    {
+      "find": "வருகிறேன்",
+      "replace": "வர்றேன்"
+    },
+    {
+      "find": "வருகிறது",
+      "replace": "வருது"
+    },
+    {
+      "find": "போகிறது",
+      "replace": "போகுது"
+    },
+    {
+      "find": "நடக்கிறது",
+      "replace": "நடக்குது"
+    },
+    {
+      "find": "கிடைக்கிறது",
+      "replace": "கிடைக்குது"
+    },
+    {
+      "find": "வாருங்கள்",
+      "replace": "வாங்க"
+    },
+    {
+      "find": "தெரிந்து கொள்ளுங்கள்",
+      "replace": "தெரிஞ்சுக்கோங்க"
+    },
+    {
+      "find": "தெரிந்து கொள்ள",
+      "replace": "தெரிஞ்சுக்க"
+    }
+  ],
+  "suffixes": [
+    {
+      "find": "ிருக்கிறோம்",
+      "replace": "ிருக்கோம்"
+    },
+    {
+      "find": "ிருக்கிறேன்",
+      "replace": "ிருக்கேன்"
+    },
+    {
+      "find": "ிருக்கிறீர்கள்",
+      "replace": "ிருக்கீங்க"
+    },
+    {
+      "find": "ிருக்கிறார்கள்",
+      "replace": "ிருக்காங்க"
+    },
+    {
+      "find": "ிருக்கிறது",
+      "replace": "ிருக்கு"
+    },
+    {
+      "find": "க்கிறார்கள்",
+      "replace": "க்குறாங்க"
+    },
+    {
+      "find": "கிறார்கள்",
+      "replace": "றாங்க"
+    },
+    {
+      "find": "க்கிறீர்கள்",
+      "replace": "க்குறீங்க"
+    },
+    {
+      "find": "கிறீர்கள்",
+      "replace": "றீங்க"
+    },
+    {
+      "find": "க்கிறேன்",
+      "replace": "க்குறேன்"
+    },
+    {
+      "find": "கிறேன்",
+      "replace": "றேன்"
+    },
+    {
+      "find": "க்கிறோம்",
+      "replace": "க்குறோம்"
+    },
+    {
+      "find": "கிறோம்",
+      "replace": "றோம்"
+    },
+    {
+      "find": "க்கிறது",
+      "replace": "க்குது"
+    },
+    {
+      "find": "ுங்கள்",
+      "replace": "ுங்க"
+    },
+    {
+      "find": "ார்கள்",
+      "replace": "ாங்க"
+    },
+    {
+      "find": "ீர்கள்",
+      "replace": "ீங்க"
+    }
+  ],
+  "slop": [
+    {
+      "find": "மறக்க முடியாத அனுபவம்",
+      "note": "unforgettable experience. Say what actually happened there."
+    },
+    {
+      "find": "மறக்கமுடியாத",
+      "note": "unforgettable. Name the one moment instead."
+    },
+    {
+      "find": "அற்புதமான",
+      "note": "wonderful. Say what you saw."
+    },
+    {
+      "find": "மிகச்சிறந்த",
+      "note": "the very best. Says nothing; give the reason."
+    },
+    {
+      "find": "தனித்துவமான",
+      "note": "unique. Say what is different."
+    },
+    {
+      "find": "சொர்க்கம்",
+      "note": "paradise. Tourism-brochure word."
+    },
+    {
+      "find": "கண்கொள்ளாக் காட்சி",
+      "note": "a feast for the eyes. Describe the view."
+    },
+    {
+      "find": "இயற்கை எழில் கொஞ்சும்",
+      "note": "overflowing natural beauty. Brochure Tamil."
+    },
+    {
+      "find": "மனதை கொள்ளை கொள்ளும்",
+      "note": "steals your heart. Brochure Tamil."
+    },
+    {
+      "find": "உங்கள் பயணத்தை",
+      "note": "your journey (enhance / elevate). Say the actual thing."
+    },
+    {
+      "find": "சிறப்பு வாய்ந்த",
+      "note": "distinguished. Formal filler."
+    },
+    {
+      "find": "முக்கியத்துவம் வாய்ந்த",
+      "note": "significant. Say why it matters."
+    },
+    {
+      "find": "பல்வேறு",
+      "note": "various. Name two of them."
+    },
+    {
+      "find": "தவறவிடாதீர்கள்",
+      "note": "don't miss it. Ad-speak; give the date and let them decide."
+    },
+    {
+      "find": "இப்போதே புக் செய்யுங்கள்",
+      "note": "book now. One ask at the end is enough."
+    },
+    {
+      "find": "அனைவரும் வருக",
+      "note": "all are welcome. Notice-board Tamil."
+    },
+    {
+      "find": "தவறவிடாதீங்க",
+      "note": "don't miss it. Ad-speak; give the date and let them decide."
+    }
+  ],
+  "structures": [
+    {
+      "id": "ta-not-only",
+      "regex": "மட்டுமல்லாமல்|மட்டுமின்றி",
+      "name": "\"Not only X but also Y\" (மட்டுமல்லாமல்)",
+      "fix": "Say the one thing you mean. It is the Tamil \"not just X, it's Y\"."
+    },
+    {
+      "id": "ta-noteworthy",
+      "regex": "என்பது குறிப்பிடத்தக்கது",
+      "name": "\"It is noteworthy that\" (என்பது குறிப்பிடத்தக்கது)",
+      "fix": "Newspaper Tamil. Just say the fact."
+    },
+    {
+      "id": "ta-hearsay",
+      "regex": "என்று கூறப்படுகிறது|என தெரிவிக்கப்பட்டுள்ளது",
+      "name": "\"It is said that\" (passive, no source)",
+      "fix": "Say who said it: the police, the temple, the organiser."
+    },
+    {
+      "id": "ta-copula",
+      "regex": "ஆகும்\\s*[.!]",
+      "name": "Sentence ending in ஆகும்",
+      "fix": "Formal copula. Drop it: \"இது பழைய கோவில் ஆகும்.\" becomes \"இது பழைய கோவில்.\""
+    },
+    {
+      "id": "ta-thus",
+      "regex": "இவ்வாறு|அவ்வாறு|மேற்கண்ட",
+      "name": "Essay connectives (இவ்வாறு, மேற்கண்ட)",
+      "fix": "Nobody says these out loud. Cut them."
+    }
+  ]
+}
