@@ -24,18 +24,54 @@ not scrape the thread with a browser tool.
 
 ## Triage first
 
-Sort every comment into one of six buckets and say the counts out loud:
+For more than a handful of comments, run the sorter first. It buckets each
+comment and says which language to answer in:
+
+```bash
+python3 langsort.py comments.txt --keyword GUIDE
+```
+
+Sort every comment into one of these buckets and say the counts out loud:
 
 | bucket | what it is | what it gets |
 | --- | --- | --- |
 | **KEYWORD** | the word you asked them to comment | the promised thing, sent by hand or by your approved tool |
-| **LEAD** | someone describing the problem you solve | a real answer in public, then a door |
+| **COMPLAINT** | something went wrong: a dirty room, a rude reply, a refund | an answer first, in public, calm, then the DM. Never argue |
+| **LEAD** | someone describing the problem you solve, or asking to book: room, rate, dates | a real answer in public, then a door |
 | **SUBSTANCE** | adds data, disagrees, extends | the longest reply on the thread |
 | **QUESTION** | a question a lot of people have | this one becomes a Reel, not just a reply |
 | **SUPPORT** | "🔥", "great post", a tag | a like, and 3 to 8 words at most |
 | **NOISE** | pitch, spam, bad faith, bait | nothing, or one line and out |
 
 Write in that order and stop when the value stops.
+
+## Tamil, Tanglish and English
+
+**Answer in the language they wrote in.** "room irukka 25th ku?" gets Tanglish
+back, "எவ்வளவு ரேட்?" gets spoken Tamil, "How much for a family room?" gets
+English. A formal English reply to a Tanglish comment reads like a call
+centre, and a Tamil reply in written, newspaper Tamil reads like a notice.
+`langsort.py` tells you which one each comment is.
+
+- **Spoken, not written.** "நீங்க", "இருக்கு", "பண்ணுங்க", not "நீங்கள்",
+  "இருக்கிறது", "செய்யுங்கள்". Run Tamil drafts through
+  `humanize.py --tamil-spoken`.
+- **Use their name, not a relationship word.** Do not call someone anna, akka,
+  sir or madam unless they used that register first. A wrong guess is worse
+  than the name.
+- **Never invent a price, a free room or a timing.** If it is not in
+  `local.md` or the user did not say it, it goes in as `{{price}}` or
+  `{{available? - check}}` and the user fills it.
+- **Emoji back for emoji.** "🔥🔥" gets a like or one emoji, in any language.
+
+Starters, to adapt, never to paste unchanged:
+
+| bucket | Tanglish | Tamil | English |
+| --- | --- | --- | --- |
+| **LEAD** | "{{name}}, {{dates}}-ku room {{irukku / illa - check}}. Rate {{price}}. DM pannunga, details anuppuren." | "{{பெயர்}}, {{தேதி}}க்கு ரூம் {{இருக்கு / இல்ல - சரிபார்க்கவும்}}. ரேட் {{விலை}}. DM பண்ணுங்க, விவரம் அனுப்புறேன்." | "{{name}}, we {{have / don't have - check}} a room for {{dates}}. It's {{price}}. DM us and I'll send the details." |
+| **COMPLAINT** | "{{name}}, sorry, idhu nadandhurukka koodadhu. DM-la details sollunga, naanga paakurom." | "{{பெயர்}}, மன்னிக்கணும், இது நடந்திருக்கக் கூடாது. DM-ல விவரம் சொல்லுங்க, நாங்க பாக்குறோம்." | "{{name}}, I'm sorry, that shouldn't have happened. Send us the details in DM and we'll sort it." |
+| **QUESTION** (how to reach) | "Bus stand-la irundhu auto-la {{n}} nimisham, {{fare - check}} aagum." | "பஸ் ஸ்டாண்ட்ல இருந்து ஆட்டோல {{n}} நிமிஷம், {{கட்டணம் - சரிபார்க்கவும்}} ஆகும்." | "{{n}} minutes by auto from the bus stand, about {{fare - check}}." |
+| **SUPPORT** | "Nandri {{name}} 🙏" | "நன்றி {{பெயர்}} 🙏" | "Thanks {{name}}" |
 
 ## The move most people miss
 
@@ -76,6 +112,7 @@ One block, grouped by bucket, each reply copy-ready and already humanized:
 
 ```
 REPLIES  ·  84 comments  ·  41 KEYWORD, 2 LEAD, 3 SUBSTANCE, 2 QUESTION, 34 SUPPORT, 2 NOISE
+languages: 52 english, 21 tanglish, 9 tamil, 2 emoji
 
 KEYWORD  (41)  send the clause. One line each, same warmth, not copy-paste.
 
