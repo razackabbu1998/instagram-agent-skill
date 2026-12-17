@@ -28,6 +28,7 @@ festivals = load("ig-local", "festivals")
 import datetime as dt
 detect = load("ig-human", "detect")
 daily = load("ig-story", "daily")
+langsort = load("ig-reply", "langsort")
 LEX = humanize.load_lexicon()
 
 
@@ -228,6 +229,36 @@ class DailyStory(unittest.TestCase):
         s = daily.build(dt.date(2027, 3, 3), 11.93, 79.83)
         self.assertTrue(all("{{" in t for t in s["frames"][2]["text"]))
         self.assertGreater(s["to_fill"], 0)
+
+
+class Replies(unittest.TestCase):
+    def one(self, text, keyword=None):
+        i = langsort.analyse(text, keyword)["items"][0]
+        return i["lang"], i["bucket"]
+
+    def test_languages(self):
+        self.assertEqual(self.one("room irukka 25th ku? 2 people"), ("TANGLISH", "LEAD"))
+        self.assertEqual(self.one("எவ்வளவு ரேட்?"), ("TAMIL", "LEAD"))
+        self.assertEqual(self.one("How much for a family room?"), ("ENGLISH", "LEAD"))
+        self.assertEqual(self.one("Beach-ku epdi pogalam? பஸ் இருக்கா?")[0], "MIXED")
+        self.assertEqual(self.one("🔥🔥"), ("EMOJI", "SUPPORT"))
+
+    def test_complaint_beats_lead(self):
+        self.assertEqual(self.one("room romba dirty ah irundhuchu, worst experience"),
+                         ("TANGLISH", "COMPLAINT"))
+        self.assertEqual(self.one("ரூம் ரொம்ப மோசம்")[1], "COMPLAINT")
+
+    def test_questions_support_noise_keyword(self):
+        self.assertEqual(self.one("bus stand la irundhu epdi varanum?"), ("TANGLISH", "QUESTION"))
+        self.assertEqual(self.one("பீச்சுக்கு எப்படி போறது?"), ("TAMIL", "QUESTION"))
+        self.assertEqual(self.one("Semma view bro 😍"), ("TANGLISH", "SUPPORT"))
+        self.assertEqual(self.one("அருமை!"), ("TAMIL", "SUPPORT"))
+        self.assertEqual(self.one("Check my page https://x.co")[1], "NOISE")
+        self.assertEqual(self.one("@vino: GUIDE", keyword="GUIDE")[1], "KEYWORD")
+
+    def test_order_and_handles(self):
+        a = langsort.analyse("@a: nice\n@b: worst stay, dirty\n@c: room evlo?")
+        self.assertEqual([i["handle"] for i in a["items"]], ["@b", "@c", "@a"])
 
 
 if __name__ == "__main__":

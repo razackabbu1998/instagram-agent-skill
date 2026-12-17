@@ -69,6 +69,38 @@ through Instagram's own tools or an approved partner. Using that is fine.
 Sending unsolicited bulk DMs is not, and it is the fastest route to a
 restricted account.
 
+## Booking enquiries, in their language
+
+The most valuable DM for a local business is the person asking about a room,
+a table or a tour. They moved first. Answer in the language they wrote in:
+Tanglish to Tanglish, spoken Tamil to Tamil, English to English. Run
+`../ig-reply/langsort.py` on a batch if you are unsure which it is.
+
+Answer the four things they need, in this order, and nothing they did not ask:
+
+1. **Yes or no**, for their dates. `{{available? - check}}`, never assumed.
+2. **The price**, with what is included. `{{price}}` unless the user gave it.
+3. **How to book**: the link, the number, or "reply with your dates".
+4. **One local thing** that helps: the nearest landmark, check-in time, parking.
+
+```
+Tanglish:  {{name}}, {{dates}}-ku {{room type}} {{irukku / illa - check}}.
+           {{price}}, breakfast {{included / illa}}. Book panna {{link / number}}.
+           Beach-ku {{n}} nimisham nadandhaa podhum.
+
+Tamil:     {{பெயர்}}, {{தேதி}}க்கு {{ரூம் வகை}} {{இருக்கு / இல்ல - சரிபார்க்கவும்}}.
+           {{விலை}}, காலை உணவு {{சேர்த்து / இல்லாம}}. புக் பண்ண {{லிங்க் / நம்பர்}}.
+           பீச்சுக்கு {{n}} நிமிஷம் நடந்தா போதும்.
+
+English:   {{name}}, we {{have / don't have - check}} a {{room type}} for {{dates}}.
+           It's {{price}} with breakfast {{included / not included}}. Book at {{link / number}}.
+           The beach is a {{n}} minute walk.
+```
+
+If the room is not free, say so in the first line and offer the nearest date
+that is. One follow-up after a day if they go quiet, in the same language, and
+then stop.
+
 ## The first message to someone warm
 
 - **Two to four sentences.** A screen of text is a delete.

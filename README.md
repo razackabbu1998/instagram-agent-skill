@@ -44,7 +44,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the eight Python tools, which is most
+of a chat and it runs as a mode. You lose the nine Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -66,13 +66,13 @@ out loud.
 | `/ig-plan` | The week. What to post, which format, when, and the 10 accounts to engage with. |
 | `/ig-human` | The humanizer. Two scripts that actually run. See below. |
 | `/ig-comment` | Comments on other people's posts. Nine types, picked by what the post actually is. Never "🔥🔥🔥". |
-| `/ig-reply` | The thread under your own post. Sorts into keyword / lead / substance / question / support / noise, then writes in that order. |
+| `/ig-reply` | The thread under your own post. Sorts into keyword / complaint / lead / question / substance / support / noise, says whether to answer in Tamil, Tanglish or English, then writes in that order. |
 | `/ig-dm` | The keyword delivery, the first message, the collab pitch, and the two follow-ups. Two. |
 | `/ig-repurpose` | One video, podcast or newsletter into a week of reels and carousels that each stand alone. |
 | `/ig-local` | Local events, special places, timings and how to get there, as guide posts. Four real posts to every ad, and the ad is one line inside the guide. |
 | `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
 
-## The eight tools that actually run
+## The nine tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
 your text.
@@ -333,6 +333,9 @@ Videos, captions and local posts can be in Tamil, English or both.
   [`slop_ta.json`](skills/ig-human/slop_ta.json); edit them for your dialect.
 - `detect.py` scores mostly-Tamil drafts on the Tamil lists: written-vs-spoken
   Tamil and Tamil stock phrases.
+- `langsort.py` sorts comments and DMs into complaint, booking lead, question,
+  support and noise, and says whether to answer in Tamil, Tanglish or English.
+  `/ig-reply` and `/ig-dm` have reply starters in all three.
 
 Fill in the Language section of `templates/voice.md` so every skill knows which
 language goes where.
@@ -397,6 +400,7 @@ skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
 skills/ig-local/festivals.py       festival calendar to a five-post schedule per event
 skills/ig-story/daily.py           the daily "today in your city" story, with sunrise/sunset
+skills/ig-reply/langsort.py        comments sorted by bucket and reply language (Tamil/Tanglish/English)
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
 templates/local.md                 your checked local places, timings and routes
