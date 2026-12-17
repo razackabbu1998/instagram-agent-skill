@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: JSON files parse
+        run: |
+          for f in .claude-plugin/*.json skills/*/*.json templates/*.json; do
+            python -c "import json, sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" || exit 1
+          done
+      - name: Every tool starts
+        run: |
+          for f in skills/*/*.py; do
+            case "$f" in */tamil.py) continue ;; esac
+            python "$f" --help > /dev/null || { echo "failed: $f"; exit 1; }
+          done
+      - name: Unit tests
+        run: python -W error::ResourceWarning -m unittest discover -v tests
