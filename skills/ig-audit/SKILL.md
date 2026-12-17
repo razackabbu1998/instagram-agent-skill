@@ -64,6 +64,49 @@ State the finding as a claim with the evidence attached, and say how confident
 it is. With 30 posts you can see a pattern. With 6 you cannot, and saying so is
 better than inventing one.
 
+## Guide posts vs offer posts: which bring the bookings
+
+`/ig-local` runs on four useful guide posts to every offer post. That is a
+prior. For a hotel, cafe, shop or tour, the user's own bookings are the test:
+
+```bash
+python3 mix.py ~/.claude/instagram/posts.tsv
+```
+
+Copy `templates/posts.tsv` and fill one row per post from Insights: reach,
+saves, shares, DMs (conversations started), and **bookings you can tie to
+that post**. `type` is guide or offer; leave it blank with the caption in and
+`localcheck.py` decides.
+
+It compares the two on saves, shares, DMs and bookings **per 1,000 people
+reached**, plus total reach and total bookings, says how sure it can be (fewer
+than 5 of either: too few to call it), and checks the real mix against 4:1.
+
+The usual result, and how to read it: **offers convert more of the people
+they reach, guides reach many more people and bring more bookings in total.**
+They are not competing. Guides fill the funnel and offers close it. Drop the
+guides and the offers have nobody to sell to; drop the offers and the guides
+have nothing to say yes to. If the user's own numbers say something else,
+believe the numbers, and say what they show.
+
+### Tracking, or none of this means anything
+
+A booking only counts if you know where it came from. Set this up before the
+first post, not after:
+
+- **Ask every guest** "How did you find us?" at booking, with "Instagram post"
+  and "Instagram story" as options, and note which post if they remember.
+- **DMs:** when someone books from a DM, note the post or story they replied
+  to. `/ig-reply`'s `langsort.py` marks booking questions as LEAD.
+- **Keyword per campaign:** "comment STAY for the Pongal offer" ties every
+  comment to one post.
+- **Bio link per campaign:** a different link, or a link with `?utm_source=instagram&utm_campaign=pongal`,
+  for each offer, so the booking engine shows which one sold.
+
+Leave `bookings` blank when you do not know. Blank is left out of the
+comparison. A 0 says the post sold nothing, and guessing 0 is how a working
+post gets cut.
+
 ## The distinction that saves people months
 
 **A reel that gets views and no follows is not a failed reel, it is a profile

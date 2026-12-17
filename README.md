@@ -44,7 +44,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the nine Python tools, which is most
+of a chat and it runs as a mode. You lose the ten Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -70,9 +70,9 @@ out loud.
 | `/ig-dm` | The keyword delivery, the first message, the collab pitch, and the two follow-ups. Two. |
 | `/ig-repurpose` | One video, podcast or newsletter into a week of reels and carousels that each stand alone. |
 | `/ig-local` | Local events, special places, timings and how to get there, as guide posts. Four real posts to every ad, and the ad is one line inside the guide. |
-| `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
+| `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views, and tests whether guide posts or offer posts bring your bookings. |
 
-## The nine tools that actually run
+## The ten tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
 your text.
@@ -212,6 +212,18 @@ one that changes by weekday), and a local tip, with the business's one line
 only on ad days. Weather and closures are left for you to fill from an
 official source on the morning. Settings go in
 [`templates/story.json`](templates/story.json).
+
+### Guide posts vs offer posts
+
+```bash
+python3 mix.py ~/.claude/instagram/posts.tsv
+```
+
+Tests the 4:1 rule on your own account. From your Insights and your booking
+record ([`templates/posts.tsv`](templates/posts.tsv)) it compares guide posts
+and offer posts on saves, shares, DMs and bookings per 1,000 people reached,
+and on totals, and says how confident the comparison is. Bookings only count
+when you know which post they came from; `/ig-audit` says how to track that.
 
 ### The festival calendar
 
@@ -401,11 +413,13 @@ skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
 skills/ig-local/festivals.py       festival calendar to a five-post schedule per event
 skills/ig-story/daily.py           the daily "today in your city" story, with sunrise/sunset
 skills/ig-reply/langsort.py        comments sorted by bucket and reply language (Tamil/Tanglish/English)
+skills/ig-audit/mix.py             guide posts vs offer posts: saves, shares, DMs, bookings
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
 templates/local.md                 your checked local places, timings and routes
 templates/festivals.tsv            Tamil and all-India festivals, holidays, seasons
 templates/story.json               your place, location and ad days for the daily story
+templates/posts.tsv                your posts' Insights and tracked bookings, for mix.py
 tests/test_tools.py                regression tests: python3 -m unittest discover tests
 ```
 
