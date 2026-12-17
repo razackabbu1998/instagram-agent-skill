@@ -282,10 +282,14 @@ SWIPE FILE  ·  4 reels  ·  4 accounts  ·  baseline: account median
            "in this video I am going to show you my morning routine"
 ```
 
-## What I actually measured, which is the part worth reading
+## What was actually measured, which is the part worth reading
 
-I did not want to publish a hook scorer on the claim that it feels right, so I
-tested it. The corpus is **74 real short-form hooks**: the first three seconds
+This test was run by the original author, Jake Schincariol, on the upstream
+repo before it was forked here. It has not been re-run in this fork. The
+numbers below are his, reported as he published them.
+
+He did not want to publish a hook scorer on the claim that it feels right, so
+he tested it. The corpus is **74 real short-form hooks**: the first three seconds
 of the auto-caption track from the top eight and bottom eight performing shorts
 on each of five channels, view counts from 931 to 550,000.
 
@@ -313,7 +317,7 @@ two decent hooks will travel, because that is decided by your face, your edit,
 your audio and who Instagram shows it to.
 
 **3. The formula classifier was broken and the test is what caught it.** The
-`match` regexes in `hooks.json` were written off my own templates, and they
+`match` regexes in `hooks.json` were written off the author's own templates, and they
 named **8%** of real hooks. People do not speak in templates. Rewriting them
 against actual transcribed speech took it to **49%**, and four formulas went
 into the set because they kept appearing and were not there: Contrarian Flip,
@@ -325,10 +329,19 @@ One fixed bug worth naming: `SPECIFICITY` only counted digits, so "zero
 dollars" and "three marketing books" scored as having nothing concrete in them.
 Spoken hooks say their numbers out loud.
 
-If you re-run this on a bigger or cleaner corpus and get a different answer, I
-would rather know. The measurement script is not in the repo because it depends
-on `yt-dlp`, but the method is four lines and is written out in
+If you re-run this on a bigger or cleaner corpus and get a different answer,
+the original author asked to hear about it at
+[Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill).
+The measurement script is not in the repo because it depends on `yt-dlp`, but
+the method is four lines and is written out in
 [`/ig-viral`](skills/ig-viral/SKILL.md).
+
+**What changed in this fork since that test.** The English scoring is the same:
+the tests check that the example hooks above still score 85.6, 81.4 and 9.6.
+The Tamil and Tanglish additions (stakes words, pronouns, polite commands,
+timing Tamil at its own rate) came after the test and **have not been measured
+on real hooks**. They are reasonable guesses. If you score your own Tamil reels
+against your retention graphs, that is the first real evidence for them.
 
 ## Tamil and English
 

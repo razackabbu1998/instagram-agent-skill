@@ -116,8 +116,14 @@ class Tamil(unittest.TestCase):
         self.assertGreaterEqual(results["ADDRESS"][0], 90)
 
     def test_english_hook_scores_unchanged(self):
-        _, overall, _, _ = hookscore.run("I lost $18,000 because of one missing contract.")
-        self.assertAlmostEqual(overall, 81.4, places=1)
+        # The README's example ranking, from before the Tamil additions.
+        for hook, score in [
+            ("Nobody tells you that your first 30 reels are supposed to flop", 85.6),
+            ("I lost $18,000 because of one missing contract.", 81.4),
+            ("Hey guys, today I wanted to talk about content strategy", 9.6),
+        ]:
+            _, overall, _, _ = hookscore.run(hook)
+            self.assertAlmostEqual(overall, score, places=1, msg=hook)
 
     def test_local_tamil_guide(self):
         a = local.analyse("சனிக்கிழமை காலை 5:40 மணிக்கு கடற்கரைக்கு போங்க. பஸ் ஸ்டாண்டில் "
