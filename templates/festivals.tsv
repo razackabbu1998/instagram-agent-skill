@@ -1,0 +1,40 @@
+# festivals.tsv - Tamil and all-India festivals, holidays and seasons.
+# Copy to ~/.claude/instagram/festivals.tsv and edit. Lines starting with # are ignored.
+# date: YYYY-MM-DD = confirmed this year | MM-DD = same every year | ~MM = usual month only.
+# Every ~MM row is a reminder to confirm, not a date. Replace it with YYYY-MM-DD once you
+# have checked the Tamil Nadu / Puducherry / central government holiday list or the
+# temple or organiser, and fill source and checked. Add your own local events at the end.
+event	date	end	where	source	checked	lead	note
+# ---- fixed dates, same every year ----
+New Year / புத்தாண்டு	01-01		beach, city centre	-		28	eve on 31 Dec; post the stay offer early
+Republic Day / குடியரசு தினம்	01-26			-		14	national holiday, long weekend if it falls near Sat/Sun
+Independence Day / சுதந்திர தினம்	08-15			-		14	national holiday
+Gandhi Jayanti / காந்தி ஜெயந்தி	10-02			-		14	national holiday
+Christmas / கிறிஸ்துமஸ்	12-25		churches	-		28	midnight mass on the 24th; peak travel week
+# ---- Tamil festivals: dates move, confirm each year ----
+Pongal / பொங்கல் (Bhogi, Thai, Mattu, Kaanum)	~01			TN govt holiday list		28	four days in mid January; biggest travel week in Tamil Nadu
+Thaipusam / தைப்பூசம்	~01		Murugan temples	temple / TN govt list		21	January or February
+Masi Magam / மாசி மகம்	~02		temples, sea shore	temple / TN govt list		21	February or March
+Tamil New Year / தமிழ் புத்தாண்டு (Puthandu)	~04			TN govt holiday list		21	usually 14 April, confirm
+Chithirai festival / சித்திரைத் திருவிழா	~04		temples	temple		21	April or May
+Aadi Perukku / ஆடிப் பெருக்கு	~08		rivers, water bodies	TN govt list		14	Aadi 18, early August
+Vinayagar Chathurthi / விநாயகர் சதுர்த்தி	~09			TN govt holiday list		21	August or September; idol immersion processions after
+Navaratri, Ayudha Pooja, Vijayadasami / நவராத்திரி, ஆயுத பூஜை	~10			TN govt holiday list		21	September or October; golu displays
+Deepavali / தீபாவளி	~10			TN govt holiday list		28	October or November; shopping and travel peak before it
+Karthigai Deepam / கார்த்திகை தீபம்	~12		Tiruvannamalai, temples	temple		21	November or December
+# ---- all-India festivals: dates move, confirm each year ----
+Maha Shivaratri / மகா சிவராத்திரி	~02		Shiva temples	central govt holiday list		14	February or March
+Holi / ஹோலி	~03			central govt holiday list		14	March
+Ramzan, Eid al-Fitr / ரம்ஜான்	~03		mosques	state govt list, local mosque		21	moves about 11 days earlier each year; check the month every year
+Good Friday and Easter / புனித வெள்ளி, ஈஸ்டர்	~03		churches	church		21	March or April
+Bakrid, Eid al-Adha / பக்ரீத்	~05		mosques	state govt list, local mosque		21	moves about 11 days earlier each year; check the month every year
+Krishna Jayanthi / கிருஷ்ண ஜெயந்தி	~08			central govt holiday list		14	August or September
+Onam / ஓணம்	~08		Kerala, Malayali communities	Kerala govt list		21	August or September; Kerala visitors travel
+Durga Puja / துர்கா பூஜை	~10			central govt holiday list		21	alongside Navaratri; Bengal and North India visitors travel
+Guru Nanak Jayanti / குரு நானக் ஜெயந்தி	~11		gurdwaras	central govt holiday list		14	November
+# ---- seasons: use as reminders, set your own months ----
+School summer holidays / கோடை விடுமுறை	~04			TN school education dept		35	April to May; family trips, book-ahead posts
+Peak tourist season starts / சுற்றுலா சீசன்	~10			-		28	October to March in most of Tamil Nadu; adjust for your area
+North-east monsoon / வடகிழக்கு பருவமழை	~10			IMD Chennai		7	October to December; post weather and road updates, not ads
+# ---- your local events: temple festivals, carnivals, food festivals ----
+# Example: Beach food festival	2027-01-10	2027-01-12	beach road	organiser's page	2026-12-01	28	confirm stalls and timings

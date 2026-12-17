@@ -44,7 +44,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the six Python tools, which is most
+of a chat and it runs as a mode. You lose the seven Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -72,7 +72,7 @@ out loud.
 | `/ig-local` | Local events, special places, timings and how to get there, as guide posts. Four real posts to every ad, and the ad is one line inside the guide. |
 | `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
 
-## The six tools that actually run
+## The seven tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
 your text.
@@ -197,6 +197,25 @@ After `humanize.py`, with the flagged structures still unrewritten:
 ```
   HUMAN SCORE   ###################.....  79.7   PASS    (+47.2)
 ```
+
+### The festival calendar
+
+```bash
+python3 festivals.py ~/.claude/instagram/festivals.tsv --weeks 8
+```
+
+Copy [`templates/festivals.tsv`](templates/festivals.tsv): Tamil festivals
+(Pongal, Thaipusam, Masi Magam, Puthandu, Aadi Perukku, Vinayagar Chathurthi,
+Navaratri, Deepavali, Karthigai Deepam), all-India festivals (Holi, Shivaratri,
+Eid, Easter, Onam, Durga Puja and more), the national holidays and the
+seasons, named in Tamil and English. For each event it schedules a plan post
+three weeks out, a guide a week out, a story the day before, live stories on
+the day and a recap the day after.
+
+It does not know festival dates. Most of them move every year, so they sit in
+the file as a usual month and the script tells you when to confirm the real
+date from the government holiday list, the temple or the organiser. Fixed
+dates like Christmas and Independence Day repeat on their own.
 
 ### The local guide check
 
@@ -354,9 +373,11 @@ skills/ig-human/humanize.py        the three cleaning passes
 skills/ig-human/detect.py          the five-check panel
 skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
+skills/ig-local/festivals.py       festival calendar to a five-post schedule per event
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
 templates/local.md                 your checked local places, timings and routes
+templates/festivals.tsv            Tamil and all-India festivals, holidays, seasons
 tests/test_tools.py                regression tests: python3 -m unittest discover tests
 ```
 
