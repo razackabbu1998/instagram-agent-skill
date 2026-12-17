@@ -27,6 +27,7 @@ hookscore = load("ig-reel", "hookscore")
 festivals = load("ig-local", "festivals")
 import datetime as dt
 detect = load("ig-human", "detect")
+daily = load("ig-story", "daily")
 LEX = humanize.load_lexicon()
 
 
@@ -193,6 +194,40 @@ class TamilHumanizer(unittest.TestCase):
     def test_english_unchanged(self):
         out, _ = humanize.humanize("We leverage tools \u2014 it works.", LEX, tamil_spoken=True)
         self.assertEqual(out.strip(), "We use tools, it works.")
+
+
+class DailyStory(unittest.TestCase):
+    CAL = os.path.join(ROOT, "..", "templates", "festivals.tsv")
+
+    def minutes(self, t):
+        return t.hour * 60 + t.minute
+
+    def test_sun_times_match_known_values(self):
+        # Chennai, 21 June: about 05:43 and 18:37 IST.
+        rise, sset = daily.sun_times(dt.date(2026, 6, 21), 13.08, 80.27, 5.5)
+        self.assertLess(abs(self.minutes(rise) - (5 * 60 + 43)), 3)
+        self.assertLess(abs(self.minutes(sset) - (18 * 60 + 37)), 3)
+
+    def test_five_frames_and_countdown(self):
+        s = daily.build(dt.date(2026, 12, 26), 11.93, 79.83, place="Puducherry",
+                        calendar=self.CAL)
+        self.assertEqual([f["role"] for f in s["frames"]],
+                         ["OPEN", "TODAY", "HEADS UP", "ASK", "CLOSE"])
+        self.assertEqual(s["frames"][3]["sticker"], "countdown")
+        self.assertIn("New Year in 6 days", s["frames"][3]["text"])
+        self.assertTrue(s["ad_day"])          # a Saturday
+
+    def test_event_today_and_no_ad_on_weekday(self):
+        s = daily.build(dt.date(2026, 12, 23), 11.93, 79.83, calendar=self.CAL, lang="en")
+        self.assertFalse(s["ad_day"])         # a Wednesday
+        self.assertIsNone(s["frames"][4]["sticker"])
+        s = daily.build(dt.date(2026, 12, 25), 11.93, 79.83, calendar=self.CAL, lang="ta")
+        self.assertIn("இன்னைக்கு: கிறிஸ்துமஸ்", s["frames"][1]["text"])
+
+    def test_weather_is_never_guessed(self):
+        s = daily.build(dt.date(2027, 3, 3), 11.93, 79.83)
+        self.assertTrue(all("{{" in t for t in s["frames"][2]["text"]))
+        self.assertGreater(s["to_fill"], 0)
 
 
 if __name__ == "__main__":

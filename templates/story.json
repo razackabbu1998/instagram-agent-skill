@@ -1,0 +1,11 @@
+{
+  "place": "Your city",
+  "place_ta": "உங்கள் ஊர்",
+  "lat": 11.93,
+  "lon": 79.83,
+  "tz": 5.5,
+  "calendar": "~/.claude/instagram/festivals.tsv",
+  "lang": "both",
+  "ad_days": ["fri", "sat"],
+  "ad_line": "We're 5 min from the beach road. Link in bio."
+}

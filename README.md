@@ -44,7 +44,7 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
-of a chat and it runs as a mode. You lose the seven Python tools, which is most
+of a chat and it runs as a mode. You lose the eight Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
@@ -72,7 +72,7 @@ out loud.
 | `/ig-local` | Local events, special places, timings and how to get there, as guide posts. Four real posts to every ad, and the ad is one line inside the guide. |
 | `/ig-audit` | Post-mortem on what you already posted. Ranks by outlier multiple and sends per reach, not views. |
 
-## The seven tools that actually run
+## The eight tools that actually run
 
 No dependencies, no network, nothing uploaded. They run on your machine, on
 your text.
@@ -197,6 +197,21 @@ After `humanize.py`, with the flagged structures still unrewritten:
 ```
   HUMAN SCORE   ###################.....  79.7   PASS    (+47.2)
 ```
+
+### The daily story
+
+```bash
+python3 daily.py --config ~/.claude/instagram/story.json
+```
+
+A five-frame "today in your city" story in Tamil and English: good morning
+with the date and **sunrise and sunset calculated from your location**, what
+is on today from your festival calendar, a heads-up frame for weather and
+closures, a sticker (a countdown when a festival is within a week, otherwise
+one that changes by weekday), and a local tip, with the business's one line
+only on ad days. Weather and closures are left for you to fill from an
+official source on the morning. Settings go in
+[`templates/story.json`](templates/story.json).
 
 ### The festival calendar
 
@@ -381,10 +396,12 @@ skills/ig-human/tamil.py           the Tamil passes, shared by humanize.py and d
 skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-local/localcheck.py      the guide-or-ad check and the weekly 4:1 mix
 skills/ig-local/festivals.py       festival calendar to a five-post schedule per event
+skills/ig-story/daily.py           the daily "today in your city" story, with sunrise/sunset
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
 templates/local.md                 your checked local places, timings and routes
 templates/festivals.tsv            Tamil and all-India festivals, holidays, seasons
+templates/story.json               your place, location and ad days for the daily story
 tests/test_tools.py                regression tests: python3 -m unittest discover tests
 ```
 
